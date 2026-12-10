@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PixGrid Studio - 1:1 Pixel, Icon & Vector Design Suite</title>
+  <link rel="icon" type="image/svg+xml" href="favicon2.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ultra: {
+              bg: '#090b0f',
+              panel: '#11141c',
+              surface: '#181c26',
+              elevated: '#202533',
+              border: '#262c3b',
+              hover: '#252b3b',
+              accent: '#6366f1',
+              accentGlow: 'rgba(99, 102, 241, 0.35)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #11141c; }
+    ::-webkit-scrollbar-thumb { background: #293040; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3d475e; }
+
+    .checkerboard {
+      background-color: #161922;
+      background-image:
+        linear-gradient(45deg, #212531 25%, transparent 25%),
+        linear-gradient(-45deg, #212531 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #212531 75%),
+        linear-gradient(-45deg, transparent 75%, #212531 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    #viewport-container { touch-action: none; }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0.4rem; }
+
+    .tool-active-glow {
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-ultra-bg text-slate-200 font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- Top Pro Workstation Header -->
+  <header class="h-12 bg-ultra-panel/95 backdrop-blur border-b border-ultra-border px-3 flex items-center justify-between shrink-0 z-30 gap-2">
+    <!-- Left: Brand & Drawer Toggles -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-toggle-left-drawer" title="Toggle Tools Dock ([)" class="p-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 17.5h7M17.5 14v7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">PixGrid Studio</h1>
+          <!-- <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gradient-to-r from-indigo-500/25 to-fuchsia-500/25 text-indigo-300 border border-indigo-500/40">ULTRA 1:1</span> -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: History, Viewport Zoom, Seamless Tile Mode & Effects -->
+    <div class="flex items-center gap-1.5 overflow-x-auto">
+      <div class="flex items-center bg-ultra-surface p-0.5 rounded-lg border border-ultra-border">
+        <button id="btn-undo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-ultra-hover disabled:opacity-30 disabled:pointer-events-none transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btn-redo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-ultra-hover disabled:opacity-30 disabled:pointer-events-none transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+      </div>
+
+      <div class="hidden sm:flex items-center bg-ultra-surface p-0.5 rounded-lg border border-ultra-border">
+        <button id="btn-zoom-out" title="Zoom Out (-)" class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-ultra-hover transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <span id="zoom-level-label" class="px-2 text-[11px] font-mono text-slate-200 min-w-[46px] text-center">100%</span>
+        <button id="btn-zoom-in" title="Zoom In (+)" class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-ultra-hover transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button id="btn-zoom-fit" title="Fit to Screen (0)" class="px-2 py-1 rounded-md text-[10px] font-mono text-indigo-300 hover:bg-ultra-hover transition">Fit</button>
+      </div>
+
+      <button id="btn-tile-preview" title="Toggle 3×3 Seamless Pattern Tile Preview (T)" class="px-2.5 py-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-medium text-slate-300 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>
+        <span class="hidden md:inline">Tile 3×3</span>
+      </button>
+
+      <div class="relative">
+        <button id="btn-effects-menu" title="Layer Pixel Effects & Filters" class="px-2.5 py-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-medium text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span class="hidden md:inline">Effects</span>
+        </button>
+      </div>
+
+      <div class="flex items-center bg-ultra-surface p-0.5 rounded-lg border border-ultra-border">
+        <button id="btn-clear-layer" title="Clear Active Layer" class="px-2 py-1 rounded-md text-[11px] font-medium text-slate-300 hover:text-white hover:bg-ultra-hover transition">Clear</button>
+        <button id="btn-new-canvas" title="New Blank Project" class="px-2 py-1 rounded-md text-[11px] font-medium text-rose-400 hover:bg-rose-500/15 transition">New</button>
+      </div>
+    </div>
+
+    <!-- Right: Shortcuts, Image Import, JSON Load, Export, Inspector Toggle -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-open-shortcuts" title="Keyboard Shortcuts (?)" class="w-7 h-7 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-xs font-mono font-bold text-slate-300 hover:text-white transition flex items-center justify-center">?</button>
+
+      <button id="btn-open-image-import" title="Import Image to 1:1 Grid or Trace" class="px-2.5 py-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="hidden xl:inline">Image</span>
+      </button>
+
+      <label for="json-import-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5" title="Load .JSON Project">
+        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hidden xl:inline">Load</span>
+      </label>
+      <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" />
+
+      <button id="btn-open-export" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+
+      <button id="btn-toggle-right-drawer" title="Toggle Inspector Panel (])" class="p-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Effects Popover -->
+  <div id="effects-popover" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-40 w-80 bg-ultra-panel/95 backdrop-blur-xl border border-ultra-border rounded-2xl p-4 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between border-b border-ultra-border pb-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span> Active Layer Pixel Effects
+      </span>
+      <button id="btn-close-effects" class="text-slate-400 hover:text-white text-xs">✕</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5">
+      <button id="fx-auto-outline" class="py-2 px-2.5 rounded-xl bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-left transition">
+        <div class="text-xs font-semibold text-white">Auto-Outline</div>
+        <div class="text-[10px] text-slate-400">1px border in active color</div>
+      </button>
+      <button id="fx-drop-shadow" class="py-2 px-2.5 rounded-xl bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-left transition">
+        <div class="text-xs font-semibold text-white">Drop Shadow</div>
+        <div class="text-[10px] text-slate-400">Offset +1,+1 dark shadow</div>
+      </button>
+      <button id="fx-grayscale" class="py-2 px-2.5 rounded-xl bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-left transition">
+        <div class="text-xs font-semibold text-white">Grayscale</div>
+        <div class="text-[10px] text-slate-400">Luminance desaturation</div>
+      </button>
+      <button id="fx-invert" class="py-2 px-2.5 rounded-xl bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-left transition">
+        <div class="text-xs font-semibold text-white">Invert Colors</div>
+        <div class="text-[10px] text-slate-400">Negative RGB values</div>
+      </button>
+    </div>
+
+    <!-- HSB Adjustment -->
+    <div class="bg-ultra-surface/70 rounded-xl p-2.5 border border-ultra-border/70 space-y-2">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Color Shift Adjustment</div>
+      <div class="flex items-center gap-2 text-[10px] font-mono">
+        <span class="w-10 text-slate-400">Hue</span>
+        <input id="fx-hue" type="range" min="-180" max="180" value="0" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+        <span id="fx-hue-val" class="w-8 text-right text-slate-200">0°</span>
+      </div>
+      <div class="flex items-center gap-2 text-[10px] font-mono">
+        <span class="w-10 text-slate-400">Sat</span>
+        <input id="fx-sat" type="range" min="-100" max="100" value="0" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+        <span id="fx-sat-val" class="w-8 text-right text-slate-200">0%</span>
+      </div>
+      <div class="flex items-center gap-2 text-[10px] font-mono">
+        <span class="w-10 text-slate-400">Light</span>
+        <input id="fx-light" type="range" min="-50" max="50" value="0" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+        <span id="fx-light-val" class="w-8 text-right text-slate-200">0%</span>
+      </div>
+      <button id="btn-apply-hsb" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Apply Color Shift</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace Container -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- Left Collapsible Tool Dock -->
+    <aside id="left-drawer" class="bg-ultra-panel border-b lg:border-b-0 lg:border-r border-ultra-border p-1.5 flex lg:flex-col items-center justify-between lg:justify-start gap-1 shrink-0 overflow-x-auto z-20">
+      <div class="flex lg:flex-col items-center gap-1" id="tool-buttons">
+        <button data-tool="brush" title="Brush (B)" class="tool-btn active relative w-9 h-9 rounded-lg flex items-center justify-center transition bg-indigo-600 text-white tool-active-glow">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-85">B</span>
+        </button>
+
+        <button data-tool="shade" title="Pixel Shading Brush (S) — Left: Warm Highlight, Right: Cool Shadow" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">S</span>
+        </button>
+
+        <button data-tool="dither" title="Checkerboard Dither Brush (D)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="4"/><rect x="12" y="4" width="4" height="4"/><rect x="8" y="8" width="4" height="4"/><rect x="16" y="8" width="4" height="4"/><rect x="4" y="12" width="4" height="4"/><rect x="12" y="12" width="4" height="4"/><rect x="8" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">D</span>
+        </button>
+
+        <button data-tool="eraser" title="Eraser (E / Right-Click)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">E</span>
+        </button>
+
+        <button data-tool="fill" title="Bucket Fill (G)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">G</span>
+        </button>
+
+        <button data-tool="replace" title="Global Color Replacer (H)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">H</span>
+        </button>
+
+        <button data-tool="eyedropper" title="Eyedropper (I / Alt+Click)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">I</span>
+        </button>
+
+        <div class="w-px h-5 lg:w-5 lg:h-px bg-ultra-border mx-0.5 lg:my-0.5"></div>
+
+        <button data-tool="line" title="Line Tool (L)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">L</span>
+        </button>
+
+        <button data-tool="rect" title="Rectangle Tool (R)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">R</span>
+        </button>
+
+        <button data-tool="circle" title="Circle / Ellipse Tool (C)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">C</span>
+        </button>
+
+        <div class="w-px h-5 lg:w-5 lg:h-px bg-ultra-border mx-0.5 lg:my-0.5"></div>
+
+        <button data-tool="select" title="Marquee Select (M)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">M</span>
+        </button>
+
+        <button data-tool="wand" title="Magic Wand Color Select (W)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h.01"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">W</span>
+        </button>
+
+        <button data-tool="move" title="Move Selection or Layer (V)" class="tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+          <span class="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-60">V</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Column: Contextual Tool Ribbon + 1:1 Viewport + Animation Timeline + Status Bar -->
+    <div class="flex-1 flex flex-col overflow-hidden bg-[#07090c]">
+
+      <!-- Top Contextual Tool & Transform Ribbon -->
+      <div class="h-9 bg-ultra-panel/85 border-b border-ultra-border px-3 flex items-center justify-between gap-3 text-[11px] shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="ribbon-brush-size" class="flex items-center gap-1">
+            <span class="text-slate-500 text-[10px] font-mono">Size:</span>
+            <button data-bsize="1" class="bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-600/25 border border-indigo-500 text-indigo-300">1px</button>
+            <button data-bsize="2" class="bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-ultra-surface border border-ultra-border text-slate-400 hover:text-white">2px</button>
+            <button data-bsize="3" class="bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-ultra-surface border border-ultra-border text-slate-400 hover:text-white">3px</button>
+            <button data-bsize="4" class="bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-ultra-surface border border-ultra-border text-slate-400 hover:text-white">4px</button>
+          </div>
+
+          <label id="ribbon-pixel-perfect" class="flex items-center gap-1 cursor-pointer bg-ultra-surface px-2 py-0.5 rounded border border-ultra-border text-slate-300" title="Removes L-shaped double-corner jaggies during 1px freehand strokes">
+            <input id="toggle-pixel-perfect" type="checkbox" checked class="w-3 h-3 accent-indigo-500 rounded" />
+            <span class="text-[10px]">Pixel-Perfect</span>
+          </label>
+
+          <div id="ribbon-shade-opts" class="hidden items-center gap-1.5">
+            <span class="text-amber-300 text-[10px] font-mono">Shade:</span>
+            <input id="shade-strength" type="range" min="10" max="50" value="20" class="w-16 accent-amber-400 h-1 bg-ultra-bg rounded cursor-pointer" />
+            <span id="shade-strength-val" class="text-[10px] font-mono text-slate-200">20%</span>
+            <label class="flex items-center gap-1 cursor-pointer text-[10px] text-slate-300 ml-1">
+              <input id="shade-hue-shift" type="checkbox" checked class="w-3 h-3 accent-amber-400" />
+              <span>Hue-Shift</span>
+            </label>
+          </div>
+
+          <div id="ribbon-shape-opts" class="hidden items-center gap-1">
+            <button id="btn-shape-fill" class="px-2 py-0.5 rounded bg-ultra-surface border border-ultra-border text-[10px] font-mono text-slate-200">Mode: Outline</button>
+          </div>
+
+          <div id="ribbon-wand-opts" class="hidden items-center gap-1">
+            <button id="btn-wand-mode" class="px-2 py-0.5 rounded bg-ultra-surface border border-ultra-border text-[10px] font-mono text-slate-200">Contiguous</button>
+          </div>
+        </div>
+
+        <div id="selection-toolbar" class="hidden items-center gap-1 shrink-0">
+          <span class="text-indigo-400 font-mono text-[10px] font-semibold" id="selection-dims-label">Sel: 4×4</span>
+          <button id="btn-sel-copy" class="px-2 py-0.5 rounded bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/30">Copy</button>
+          <button id="btn-sel-cut" class="px-2 py-0.5 rounded bg-ultra-surface border border-ultra-border text-slate-300 hover:bg-ultra-hover">Cut</button>
+          <button id="btn-sel-paste" class="px-2 py-0.5 rounded bg-ultra-surface border border-ultra-border text-slate-300 hover:bg-ultra-hover">Paste</button>
+          <button id="btn-sel-delete" class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300">Del</button>
+          <button id="btn-sel-deselect" class="px-2 py-0.5 rounded bg-ultra-surface border border-ultra-border text-slate-400">Esc</button>
+        </div>
+
+        <div id="tracing-bar" class="hidden items-center gap-2 shrink-0">
+          <span class="text-emerald-400 font-medium text-[10px]">Trace:</span>
+          <input id="tracing-opacity" type="range" min="0" max="100" value="40" class="w-16 accent-emerald-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+          <button id="btn-remove-tracing" class="text-[10px] text-rose-400 hover:underline">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-flip-h" title="Flip Horizontal" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">Flip H</button>
+          <button id="btn-flip-v" title="Flip Vertical" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">Flip V</button>
+          <button id="btn-rot-ccw" title="Rotate 90° Counter-Clockwise" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">↺ 90°</button>
+          <button id="btn-rot-cw" title="Rotate 90° Clockwise" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">↻ 90°</button>
+          <div class="w-px h-3.5 bg-ultra-border mx-0.5"></div>
+          <button data-shift="left" title="Shift Wrap Left" class="shift-btn px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 font-mono">←</button>
+          <button data-shift="up" title="Shift Wrap Up" class="shift-btn px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 font-mono">↑</button>
+          <button data-shift="down" title="Shift Wrap Down" class="shift-btn px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 font-mono">↓</button>
+          <button data-shift="right" title="Shift Wrap Right" class="shift-btn px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300 font-mono">→</button>
+        </div>
+      </div>
+
+      <!-- 1:1 Interactive Canvas Viewport -->
+      <main id="viewport-container" class="flex-1 relative flex items-center justify-center overflow-hidden p-4">
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.07)_0%,transparent_72%)]"></div>
+
+        <div id="pan-zoom-stage" class="relative flex items-center justify-center transition-transform duration-75 ease-out">
+          <div id="canvas-wrapper" class="relative rounded-lg overflow-hidden shadow-2xl shadow-black/90 ring-1 ring-white/15 checkerboard">
+            <canvas id="grid-canvas" class="block cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- Floating Bottom-Right 1:1 Minimap Navigator -->
+        <div id="minimap-card" class="hidden sm:flex flex-col bg-ultra-panel/90 backdrop-blur-md border border-ultra-border rounded-xl p-2 shadow-2xl absolute bottom-3 right-3 z-20 w-32">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400">1:1 Minimap</span>
+            <button id="btn-reset-pan-mini" title="Center Canvas" class="text-[9px] font-mono text-indigo-400 hover:text-indigo-300">Center</button>
+          </div>
+          <div id="minimap-box" class="relative w-28 h-28 rounded-lg checkerboard ring-1 ring-white/15 overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="minimap-canvas" width="112" height="112" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
+            <div id="minimap-viewport-rect" class="absolute inset-0 border border-indigo-400 bg-indigo-500/10 pointer-events-none"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Dockable Animation Timeline -->
+      <section class="bg-ultra-panel border-t border-ultra-border px-3 py-2 shrink-0 z-20">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              Timeline
+            </span>
+
+            <div class="flex items-center bg-ultra-surface rounded-lg border border-ultra-border p-0.5">
+              <button id="btn-play-anim" title="Play / Pause Animation (Enter)" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                <svg id="play-icon" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="play-label">Play</span>
+              </button>
+              <button id="btn-loop-anim" title="Toggle Loop Playback" class="px-2 py-1 rounded-md text-[10px] font-mono text-indigo-300 bg-indigo-600/20 ml-0.5 transition">Loop</button>
+              <div class="flex items-center gap-1.5 px-2">
+                <span class="text-[10px] font-mono text-slate-400">FPS:</span>
+                <input id="anim-fps" type="range" min="1" max="24" value="8" class="w-14 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+                <span id="anim-fps-label" class="text-[10px] font-mono text-indigo-300 w-4">8</span>
+              </div>
+            </div>
+
+            <button id="btn-onion-skin" title="Onion Skin (Red = Previous Frame, Cyan = Next Frame)" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-400 hover:text-white transition flex items-center gap-1.5">
+              <span class="flex items-center -space-x-1">
+                <span class="w-2 h-2 rounded-full bg-rose-500/80"></span>
+                <span class="w-2 h-2 rounded-full bg-cyan-400/80"></span>
+              </span>
+              <span>Onion Skin</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button id="btn-add-frame" class="px-2 py-1 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-medium text-slate-200 transition">+ Frame</button>
+            <button id="btn-dup-frame" class="px-2 py-1 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-medium text-slate-200 transition">Duplicate</button>
+            <button id="btn-frame-left" title="Move Frame Left" class="px-1.5 py-1 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-mono text-slate-300">◀</button>
+            <button id="btn-frame-right" title="Move Frame Right" class="px-1.5 py-1 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[11px] font-mono text-slate-300">▶</button>
+            <button id="btn-del-frame" class="px-2 py-1 rounded-lg bg-ultra-surface hover:bg-rose-500/20 border border-ultra-border text-[11px] font-medium text-rose-400 transition">Delete</button>
+          </div>
+        </div>
+
+        <div id="frame-filmstrip" class="flex items-center gap-2 overflow-x-auto pb-0.5"></div>
+      </section>
+
+      <!-- Bottom Telemetry Status Bar -->
+      <footer class="h-6 bg-ultra-bg border-t border-ultra-border px-3 flex items-center justify-between text-[10px] font-mono text-slate-400 shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="status-dimensions" class="text-indigo-400 font-semibold">16 × 16 (1:1)</span>
+          <span class="text-ultra-border">|</span>
+          <span id="status-coords" class="text-slate-200">X: —, Y: —</span>
+          <span class="text-ultra-border">|</span>
+          <span id="status-hover-color" class="flex items-center gap-1.5">
+            <span id="status-hover-swatch" class="w-2.5 h-2.5 rounded-sm border border-white/20 inline-block bg-transparent"></span>
+            <span id="status-hover-hex">Empty</span>
+          </span>
+          <span id="status-sel-info" class="hidden sm:inline text-cyan-400"></span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-slate-500">
+          <span>Space+Drag: Pan</span>
+          <span>•</span>
+          <span>Wheel: Zoom</span>
+          <span>•</span>
+          <span>X: Swap Colors</span>
+          <span>•</span>
+          <span id="status-autosave" class="text-emerald-500/80">● Saved</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Right Collapsible Inspector Sidebar -->
+    <aside id="right-drawer" class="w-full lg:w-80 bg-ultra-panel border-t lg:border-t-0 lg:border-l border-ultra-border flex flex-col shrink-0 max-h-[42vh] lg:max-h-none overflow-y-auto z-20">
+      <div class="p-3 space-y-3.5">
+
+        <!-- 1. Pro Color Engine & Harmony Studio -->
+        <section class="space-y-2 bg-ultra-surface/40 border border-ultra-border/80 rounded-xl p-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Color & Harmony</h2>
+            <div class="flex items-center gap-1">
+              <button id="btn-reset-bw" title="Reset Primary/Secondary to Black & White" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[9px] font-mono text-slate-300">B/W</button>
+              <button id="btn-swap-colors" title="Swap Primary & Secondary Colors (X)" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[9px] font-mono text-indigo-300">Swap (X)</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 h-28">
+            <div class="relative flex-1 rounded-lg overflow-hidden ring-1 ring-white/15 cursor-crosshair" id="hsv-square-box">
+              <canvas id="hsv-square-canvas" width="200" height="112" class="w-full h-full block"></canvas>
+              <div id="hsv-cursor" class="w-3 h-3 rounded-full border-2 border-white shadow-md pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style="left: 75%; top: 20%;"></div>
+            </div>
+            <div class="relative w-5 rounded-lg overflow-hidden ring-1 ring-white/15 cursor-ns-resize shrink-0" id="hsv-hue-box">
+              <canvas id="hsv-hue-canvas" width="20" height="112" class="w-full h-full block"></canvas>
+              <div id="hsv-hue-cursor" class="w-full h-1.5 border border-white bg-black/40 pointer-events-none absolute left-0 -translate-y-1/2" style="top: 66%;"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-0.5">
+            <div class="relative w-11 h-11 shrink-0">
+              <button id="secondary-color-swatch" title="Secondary Color (Click to make Primary)" class="w-7 h-7 rounded-md ring-1 ring-white/25 absolute bottom-0 right-0 checkerboard overflow-hidden">
+                <span id="secondary-color-fill" class="block w-full h-full bg-white"></span>
+              </button>
+              <div class="w-8 h-8 rounded-lg ring-2 ring-white/80 shadow-lg absolute top-0 left-0 checkerboard overflow-hidden">
+                <input id="color-picker" type="color" value="#6366f1" class="w-full h-full cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center gap-1">
+                <input id="hex-input" type="text" value="#6366F1" maxlength="7" class="w-full px-2 py-0.5 rounded bg-ultra-bg border border-ultra-border text-[11px] font-mono text-white uppercase focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[9px] font-mono text-slate-400">Alpha</span>
+                <input id="alpha-slider" type="range" min="5" max="100" value="100" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+                <span id="alpha-value" class="text-[9px] font-mono text-slate-300 w-7 text-right">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
+              <span>5-Step Shading Ramp</span>
+              <span id="harmony-mode-label" class="text-indigo-400">Shadow → Highlight</span>
+            </div>
+            <div id="shading-ramp-swatches" class="grid grid-cols-5 gap-1 h-5"></div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono text-slate-400">Harmony</span>
+              <select id="harmony-type" class="bg-ultra-bg border border-ultra-border rounded px-1 py-0.2 text-[9px] font-mono text-slate-300 focus:outline-none">
+                <option value="complementary">Complementary</option>
+                <option value="analogous">Analogous</option>
+                <option value="triadic">Triadic</option>
+                <option value="split">Split-Comp</option>
+              </select>
+            </div>
+            <div id="harmony-swatches" class="grid grid-cols-4 gap-1 h-5"></div>
+          </div>
+        </section>
+
+        <!-- 2. Curated & Extracted Palettes -->
+        <section class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Palettes</h2>
+            <div class="flex items-center gap-1">
+              <button id="btn-extract-palette" title="Extract Palette from Active Frame" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[9px] font-mono text-emerald-400">Extract</button>
+              <select id="palette-selector" class="bg-ultra-surface border border-ultra-border rounded px-1.5 py-0.5 text-[10px] text-slate-200 focus:outline-none">
+                <option value="vibrant">Vibrant Studio</option>
+                <option value="endesga32">Endesga 32</option>
+                <option value="pico8">PICO-8 Classic</option>
+                <option value="pastel">Soft Pastel</option>
+                <option value="gameboy">GameBoy DMG</option>
+                <option value="cyberpunk">Cyberpunk Neon</option>
+                <option value="monochrome">Monochrome</option>
+                <option value="extracted">Canvas Extracted</option>
+              </select>
+            </div>
+          </div>
+          <div id="palette-swatches" class="grid grid-cols-8 gap-1 p-1.5 rounded-lg bg-ultra-surface/60 border border-ultra-border/70"></div>
+        </section>
+
+        <!-- 3. Multi-Layer Stack with Blend Modes & Lock -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Layers</h2>
+            <div class="flex items-center gap-1">
+              <button id="btn-add-layer" title="New Layer" class="p-1 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-200 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button id="btn-dup-layer" title="Duplicate Layer" class="p-1 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-200 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button id="btn-merge-down" title="Merge Layer Down" class="p-1 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-200 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
+              </button>
+              <button id="btn-flatten-layers" title="Flatten All Layers" class="px-1.5 py-0.5 rounded bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-[9px] font-mono text-slate-300">Flat</button>
+              <button id="btn-del-layer" title="Delete Layer" class="p-1 rounded bg-ultra-surface hover:bg-rose-500/20 border border-ultra-border text-rose-400 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-ultra-surface/60 px-2 py-1.5 rounded-lg border border-ultra-border/70">
+            <select id="active-layer-blend" class="bg-ultra-bg border border-ultra-border rounded px-1.5 py-0.5 text-[10px] font-mono text-slate-200 focus:outline-none">
+              <option value="source-over">Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="lighter">Add (Glow)</option>
+            </select>
+            <input id="active-layer-opacity" type="range" min="0" max="100" value="100" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+            <span id="active-layer-opacity-label" class="text-[10px] font-mono text-slate-200 w-8 text-right">100%</span>
+          </div>
+
+          <div id="layers-list" class="space-y-1 max-h-36 overflow-y-auto pr-0.5"></div>
+        </section>
+
+        <!-- 4. Strict 1:1 Grid Resolution & Resize Mode -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1:1 Grid Size</h2>
+            <select id="grid-resize-mode" title="How existing pixels behave when resizing" class="bg-ultra-surface border border-ultra-border rounded px-1.5 py-0.5 text-[9px] font-mono text-slate-300 focus:outline-none">
+              <option value="crop">Crop / Pad</option>
+              <option value="resample">Nearest Resample</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-5 gap-1" id="grid-presets">
+            <button data-size="8" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">8×8</button>
+            <button data-size="12" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">12×12</button>
+            <button data-size="16" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-indigo-600/20 border border-indigo-500 text-indigo-300 font-semibold">16×16</button>
+            <button data-size="24" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">24×24</button>
+            <button data-size="32" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">32×32</button>
+            <button data-size="48" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">48×48</button>
+            <button data-size="64" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">64×64</button>
+            <button data-size="96" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">96×96</button>
+            <button data-size="128" class="preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">128</button>
+            <input id="custom-grid-size" type="number" min="2" max="128" value="16" title="Custom N×N (2–128)" class="w-full py-1 px-1 rounded-md text-[10px] font-mono bg-ultra-bg border border-ultra-border text-white text-center focus:outline-none focus:border-indigo-500" />
+          </div>
+        </section>
+
+        <!-- 5. Symmetry & Grid Guides -->
+        <section class="space-y-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Symmetry & Guides</h2>
+          <div class="grid grid-cols-5 gap-1" id="symmetry-controls">
+            <button data-sym="none" class="sym-btn py-1 rounded-md text-[10px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300">Off</button>
+            <button data-sym="horizontal" class="sym-btn py-1 rounded-md text-[10px] font-medium bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">X</button>
+            <button data-sym="vertical" class="sym-btn py-1 rounded-md text-[10px] font-medium bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">Y</button>
+            <button data-sym="quad" class="sym-btn py-1 rounded-md text-[10px] font-medium bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">4-Way</button>
+            <button data-sym="diagonal" class="sym-btn py-1 rounded-md text-[10px] font-medium bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300">Diag</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 pt-0.5">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggle-gridlines" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-500" /><span>Grid</span></label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggle-center-guides" type="checkbox" class="w-3.5 h-3.5 accent-indigo-500" /><span>Crosshair</span></label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggle-checkerboard" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-500" /><span>Alpha</span></label>
+          </div>
+        </section>
+
+        <!-- 6. Export Backdrop -->
+        <section class="space-y-1.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Canvas Backdrop</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="bg-transparent-btn" class="flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition">Transparent</button>
+            <button id="bg-solid-btn" class="flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300 hover:bg-ultra-hover transition flex items-center justify-center gap-1.5">
+              <span>Solid</span>
+              <input id="bg-color-picker" type="color" value="#ffffff" class="w-3.5 h-3.5 rounded cursor-pointer" />
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Keyboard Shortcuts Cheat Sheet Modal -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-ultra-panel border border-ultra-border rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-ultra-border pb-2.5">
+        <h3 class="text-base font-bold text-white">Keyboard Shortcuts</h3>
+        <button id="btn-close-shortcuts" class="p-1 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
+        <div class="flex justify-between"><span class="text-slate-400">Brush / Pixel-Perfect</span><kbd class="font-mono text-indigo-300">B</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Shading Brush</span><kbd class="font-mono text-indigo-300">S</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Dither Brush</span><kbd class="font-mono text-indigo-300">D</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Eraser / Right-Click</span><kbd class="font-mono text-indigo-300">E</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Bucket Fill</span><kbd class="font-mono text-indigo-300">G</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Color Replacer</span><kbd class="font-mono text-indigo-300">H</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Eyedropper</span><kbd class="font-mono text-indigo-300">I / Alt</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Line / Rect / Circle</span><kbd class="font-mono text-indigo-300">L / R / C</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Marquee / Magic Wand</span><kbd class="font-mono text-indigo-300">M / W</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Move Selection / Layer</span><kbd class="font-mono text-indigo-300">V</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Swap Primary/Secondary</span><kbd class="font-mono text-indigo-300">X</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">3×3 Seamless Tile</span><kbd class="font-mono text-indigo-300">T</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Pan Viewport</span><kbd class="font-mono text-indigo-300">Space+Drag</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Undo / Redo</span><kbd class="font-mono text-indigo-300">Ctrl+Z / Y</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Copy / Cut / Paste</span><kbd class="font-mono text-indigo-300">Ctrl+C / X / V</kbd></div>
+        <div class="flex justify-between"><span class="text-slate-400">Toggle Side Drawers</span><kbd class="font-mono text-indigo-300">[ / ]</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Import Modal (Pixelize to 1:1 Grid or Tracing Overlay) -->
+  <div id="image-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-ultra-panel border border-ultra-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-ultra-border pb-2.5">
+        <h3 class="text-base font-bold text-white">Import Image (1:1 Center Crop)</h3>
+        <button id="btn-close-image-modal" class="p-1 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300">
+        <label for="image-file-input" class="block border-2 border-dashed border-ultra-border hover:border-indigo-500 rounded-xl p-6 text-center cursor-pointer transition bg-ultra-surface/50">
+          <div class="text-indigo-400 font-semibold mb-1">Choose PNG, JPG, WebP, or SVG</div>
+          <div class="text-[11px] text-slate-400">Automatically center-crops to a strict 1:1 square</div>
+        </label>
+        <input type="file" id="image-file-input" accept="image/*" class="hidden" />
+
+        <div id="image-import-options" class="hidden space-y-3 pt-1">
+          <div class="w-36 h-36 mx-auto rounded-lg overflow-hidden checkerboard ring-1 ring-white/15">
+            <img id="image-import-preview" alt="Preview" class="w-full h-full object-cover" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-import-pixelize" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Convert to Grid Cells</button>
+            <button id="btn-import-trace" class="py-2 px-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 font-semibold transition">Use as Trace Overlay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Studio Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-ultra-panel border border-ultra-border rounded-2xl max-w-4xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-ultra-border pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Export 1:1 Artwork & Code</h3>
+          <p id="export-summary-subtitle" class="text-xs text-slate-400 font-mono">16×16 (1:1 Ratio)</p>
+        </div>
+        <button id="btn-close-export" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-ultra-hover transition">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Left: Live Preview & Export Normalization Options -->
+        <div class="bg-ultra-bg border border-ultra-border rounded-xl p-4 flex flex-col items-center justify-between gap-3">
+          <div class="w-56 h-56 rounded-lg overflow-hidden checkerboard ring-1 ring-white/10 flex items-center justify-center">
+            <img id="export-preview-img" alt="Export Preview" class="w-full h-full object-contain" style="image-rendering: pixelated;" />
+          </div>
+
+          <div class="w-full space-y-2 pt-2 border-t border-ultra-border/70 text-xs text-slate-300">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="export-include-grid" type="checkbox" class="w-3.5 h-3.5 rounded accent-indigo-500" />
+                <span>Include grid lines</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="export-trim-bounds" type="checkbox" class="w-3.5 h-3.5 rounded accent-indigo-500" />
+                <span>Trim transparent edges (1:1)</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400">Padding Cells:</span>
+              <input id="export-padding" type="range" min="0" max="8" value="0" class="flex-1 accent-indigo-500 h-1 bg-ultra-surface rounded cursor-pointer" />
+              <span id="export-padding-val" class="text-[11px] font-mono text-indigo-300 w-6 text-right">0</span>
+            </div>
+
+            <!-- Toggleable Export Drop Shadow (Default OFF for pure transparent exports) -->
+            <div class="pt-2 border-t border-ultra-border/70 space-y-2">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="font-medium text-slate-200 flex items-center gap-1.5">
+                  <span>Cast Drop Shadow</span>
+                  <span id="export-shadow-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-ultra-surface text-slate-400 border border-ultra-border">OFF</span>
+                </span>
+                <input id="export-drop-shadow-toggle" type="checkbox" class="w-3.5 h-3.5 rounded accent-indigo-500" />
+              </label>
+
+              <div id="export-shadow-controls" class="hidden space-y-1.5 bg-ultra-surface/60 p-2.5 rounded-lg border border-ultra-border/80">
+                <div class="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                  <label class="flex items-center justify-between gap-1">
+                    <span class="text-slate-400">Offset X</span>
+                    <input id="export-shadow-x" type="number" min="-16" max="16" value="1" class="w-12 px-1.5 py-0.5 rounded bg-ultra-bg border border-ultra-border text-white text-right" />
+                  </label>
+                  <label class="flex items-center justify-between gap-1">
+                    <span class="text-slate-400">Offset Y</span>
+                    <input id="export-shadow-y" type="number" min="-16" max="16" value="1" class="w-12 px-1.5 py-0.5 rounded bg-ultra-bg border border-ultra-border text-white text-right" />
+                  </label>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                  <span class="w-11 text-slate-400">Blur</span>
+                  <input id="export-shadow-blur" type="range" min="0" max="12" value="0" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+                  <span id="export-shadow-blur-val" class="w-7 text-right text-slate-200">0px</span>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                  <span class="w-11 text-slate-400">Opacity</span>
+                  <input id="export-shadow-opacity" type="range" min="5" max="100" value="45" class="flex-1 accent-indigo-500 h-1 bg-ultra-bg rounded cursor-pointer" />
+                  <span id="export-shadow-opacity-val" class="w-7 text-right text-slate-200">45%</span>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-mono pt-0.5">
+                  <span class="text-slate-400">Shadow Color</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="export-shadow-color" type="color" value="#000000" class="w-5 h-4 rounded cursor-pointer" />
+                    <span id="export-shadow-color-hex" class="text-slate-300">#000000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Format Selector, Customizers & Download -->
+        <div class="space-y-3.5">
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Output Format</label>
+            <div class="grid grid-cols-4 gap-1.5" id="export-format-btns">
+              <button data-fmt="svg" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-indigo-600 text-white">SVG</button>
+              <button data-fmt="png" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">PNG</button>
+              <button data-fmt="webp" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">WebP</button>
+              <button data-fmt="jpeg" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">JPEG</button>
+              <button data-fmt="ico" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">Favicon .ICO</button>
+              <button data-fmt="gif" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">Anim .GIF</button>
+              <button data-fmt="spritesheet" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">Sprite Sheet</button>
+              <button data-fmt="datauri" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">Data URI</button>
+              <button data-fmt="css" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">CSS Art</button>
+              <button data-fmt="jsx" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">React JSX</button>
+              <button data-fmt="htmlgrid" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">HTML Grid</button>
+              <button data-fmt="json" class="fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border">Project JSON</button>
+            </div>
+          </div>
+
+          <div id="svg-style-section" class="space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">SVG Cell Geometry</label>
+            <div class="grid grid-cols-4 gap-1.5" id="svg-cell-shapes">
+              <button data-shape="square" class="svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300">Squares</button>
+              <button data-shape="rounded" class="svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300">Rounded</button>
+              <button data-shape="circle" class="svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300">Dots</button>
+              <button data-shape="blueprint" class="svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300">Blueprint</button>
+            </div>
+          </div>
+
+          <div id="raster-size-section" class="hidden space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1:1 Output Resolution</label>
+            <select id="export-resolution" class="w-full bg-ultra-surface border border-ultra-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none">
+              <option value="native">Native (1× Grid Size)</option>
+              <option value="64">64 × 64 px</option>
+              <option value="128">128 × 128 px</option>
+              <option value="256">256 × 256 px</option>
+              <option value="512" selected>512 × 512 px</option>
+              <option value="1024">1024 × 1024 px</option>
+              <option value="2048">2048 × 2048 px</option>
+            </select>
+          </div>
+
+          <div id="spritesheet-options" class="hidden space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sprite Sheet Layout</label>
+            <div class="flex items-center justify-between gap-2">
+              <select id="spritesheet-layout" class="flex-1 bg-ultra-surface border border-ultra-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none">
+                <option value="strip">Horizontal Strip (1 × N)</option>
+                <option value="atlas">Square Grid Atlas</option>
+              </select>
+              <button id="btn-download-sprite-meta" class="px-2.5 py-1.5 rounded-lg bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-xs font-mono text-indigo-300">+ JSON Meta</button>
+            </div>
+          </div>
+
+          <div id="code-export-section" class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label id="code-export-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vector SVG Output</label>
+              <button id="btn-copy-code" class="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition">Copy Code</button>
+            </div>
+            <textarea id="code-export-preview" readonly rows="4" class="w-full bg-ultra-bg border border-ultra-border rounded-lg p-2 text-[10px] font-mono text-slate-300 focus:outline-none resize-none"></textarea>
+          </div>
+
+          <button id="btn-download-file" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+            <span id="download-btn-label">Download .SVG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-ultra-panel border border-ultra-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Start New 1:1 Project?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">This will clear all frames and layers and create a fresh blank 1:1 grid.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-ultra-surface hover:bg-ultra-hover text-slate-300">Cancel</button>
+        <button id="btn-confirm-ok" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Reset Canvas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-8 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-ultra-elevated border border-ultra-border text-white px-3.5 py-2 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+    <span id="toast-message">Ready</span>
+  </div>
+
+  <script>
+    /**
+     * PixelGrid Studio Ultra — Flagship 1:1 Pixel, Icon & Vector Workstation
+     * Complete self-contained engine with HSV/Harmony studio, pixel-perfect freehand,
+     * warm/cool pixel shading, dual-tint onion skinning, 3x3 seamless tiling,
+     * toggleable export drop shadow (default OFF), and binary .ICO + LZW .GIF encoders.
+     */
+    (function () {
+      const STORAGE_KEY = 'pixelgrid_studio_ultra_autosave_v1';
+
+      const PALETTES = {
+        vibrant: [
+          '#000000', '#ffffff', '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
+          '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899'
+        ],
+        endesga32: [
+          '#be4a2f', '#d77643', '#ead4aa', '#e4a672', '#b86f50', '#733e39', '#3e2731', '#a22633',
+          '#e43b44', '#f77622', '#feae34', '#fee761', '#63c74d', '#3e8948', '#265c42', '#193c3e',
+          '#124e89', '#0099db', '#2ce8f5', '#ffffff', '#c0cbdc', '#8b9bb4', '#5a6988', '#3a4466',
+          '#262b44', '#181425', '#ff0044', '#68386c', '#b55088', '#f6757a', '#e8b796', '#c28569'
+        ],
+        pico8: [
+          '#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+          '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'
+        ],
+        pastel: [
+          '#2b2d42', '#edf2f4', '#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff',
+          '#bdb2ff', '#ffc6ff', '#f4a261', '#e76f51', '#8ecae6', '#219ebc', '#cdb4db', '#ffafcc'
+        ],
+        gameboy: [
+          '#0f380f', '#306230', '#8bac0f', '#9bbc0f', '#081820', '#346856', '#88c070', '#e0f8d0',
+          '#1b2a1b', '#4a6b4a', '#7b9c7b', '#adcbad', '#2d1b2e', '#574b60', '#8f7e99', '#d1c6d9'
+        ],
+        cyberpunk: [
+          '#090a0f', '#1a1b26', '#ff0055', '#ff2a85', '#00f0ff', '#00b8d4', '#ffe600', '#ff9900',
+          '#7000ff', '#b829ea', '#05ffa1', '#01cdfe', '#fffb96', '#ff71ce', '#b967ff', '#ffffff'
+        ],
+        monochrome: [
+          '#000000', '#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777',
+          '#888888', '#999999', '#aaaaaa', '#bbbbbb', '#cccccc', '#dddddd', '#eeeeee', '#ffffff'
+        ],
+        extracted: ['#6366f1', '#ffffff', '#000000']
+      };
+
+      const state = {
+        gridSize: 16,
+        frames: [],
+        activeFrameIndex: 0,
+        activeLayerIndex: 0,
+        tool: 'brush',
+        brushSize: 1,
+        pixelPerfect: true,
+        shadeStrength: 0.2,
+        shadeHueShift: true,
+        shapeFilled: false,
+        wandContiguous: true,
+        symmetry: 'none',
+
+        hsv: { h: 239, s: 0.60, v: 0.95 },
+        colorHex: '#6366f1',
+        secondaryHex: '#ffffff',
+        alpha: 1.0,
+        harmonyType: 'complementary',
+
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        isSpaceDown: false,
+        isPanning: false,
+        panStart: { x: 0, y: 0 },
+        tilePreview: false,
+
+        showGridLines: true,
+        showCenterGuides: false,
+        showCheckerboard: true,
+        bgMode: 'transparent',
+        bgColor: '#ffffff',
+
+        tracingImage: null,
+        tracingOpacity: 0.4,
+
+        isPlaying: false,
+        loopAnim: true,
+        fps: 8,
+        onionSkin: false,
+        animTimer: null,
+        playbackFrameIndex: 0,
+
+        selectionMask: null,
+        selectionBounds: null,
+        clipboard: null,
+        floatingPaste: null,
+        moveDragStart: null,
+        moveSnapshot: null,
+
+        isDrawing: false,
+        startCell: null,
+        lastCell: null,
+        strokePoints: [],
+        shadedSet: new Set(),
+        hoverCell: null,
+        previewCells: [],
+
+        undoStack: [],
+        redoStack: [],
+
+        exportFormat: 'svg',
+        svgCellShape: 'square'
+      };
+
+      const canvas = document.getElementById('grid-canvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvas-wrapper');
+      const panZoomStage = document.getElementById('pan-zoom-stage');
+      const viewportContainer = document.getElementById('viewport-container');
+      const minimapCanvas = document.getElementById('minimap-canvas');
+      const minimapCtx = minimapCanvas.getContext('2d');
+
+      // --- Data Factories ---
+      function createEmptyGrid(size) {
+        return Array.from({ length: size }, () => Array(size).fill(null));
+      }
+
+      function createLayer(size, name = 'Layer 1') {
+        return {
+          id: 'lyr_' + Math.random().toString(36).slice(2, 9),
+          name,
+          visible: true,
+          locked: false,
+          opacity: 1.0,
+          blendMode: 'source-over',
+          grid: createEmptyGrid(size)
+        };
+      }
+
+      function createFrame(size) {
+        return {
+          id: 'frm_' + Math.random().toString(36).slice(2, 9),
+          layers: [createLayer(size, 'Layer 1')]
+        };
+      }
+
+      function cloneFrames(frames) {
+        return frames.map(f => ({
+          id: f.id,
+          layers: f.layers.map(l => ({
+            id: l.id,
+            name: l.name,
+            visible: l.visible,
+            locked: !!l.locked,
+            opacity: l.opacity,
+            blendMode: l.blendMode || 'source-over',
+            grid: l.grid.map(row => [...row])
+          }))
+        }));
+      }
+
+      function getActiveFrame() { return state.frames[state.activeFrameIndex]; }
+      function getActiveLayer() {
+        const f = getActiveFrame();
+        return f.layers[state.activeLayerIndex] || f.layers[0];
+      }
+
+      // --- Initialization ---
+      function init() {
+        if (!loadFromLocalStorage()) {
+          state.frames = [createFrame(state.gridSize)];
+          state.activeFrameIndex = 0;
+          state.activeLayerIndex = 0;
+        }
+        drawHSVSquare();
+        drawHSVHueBar();
+        syncColorFromHSV(state.hsv.h, state.hsv.s, state.hsv.v);
+        renderPalette(PALETTES.vibrant);
+        updateGridSizeUI(state.gridSize);
+        updateBackdropUI();
+        renderLayersUI();
+        renderFilmstripUI();
+        resizeCanvasToFit();
+        renderAll();
+
+        window.addEventListener('resize', resizeCanvasToFit);
+        bindEvents();
+      }
+
+      function saveToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            gridSize: state.gridSize,
+            frames: state.frames,
+            activeFrameIndex: state.activeFrameIndex,
+            activeLayerIndex: state.activeLayerIndex,
+            bgMode: state.bgMode,
+            bgColor: state.bgColor
+          }));
+          const statusEl = document.getElementById('status-autosave');
+          if (statusEl) statusEl.textContent = '● Saved';
+        } catch (e) {}
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.frames) && data.frames.length > 0 && typeof data.gridSize === 'number') {
+            state.gridSize = data.gridSize;
+            state.frames = data.frames;
+            state.activeFrameIndex = Math.min(data.activeFrameIndex || 0, data.frames.length - 1);
+            state.activeLayerIndex = Math.min(data.activeLayerIndex || 0, data.frames[state.activeFrameIndex].layers.length - 1);
+            if (data.bgMode) state.bgMode = data.bgMode;
+            if (data.bgColor) state.bgColor = data.bgColor;
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      // --- History (Undo / Redo) ---
+      function pushHistory() {
+        state.undoStack.push({
+          gridSize: state.gridSize,
+          frames: cloneFrames(state.frames),
+          activeFrameIndex: state.activeFrameIndex,
+          activeLayerIndex: state.activeLayerIndex
+        });
+        if (state.undoStack.length > 45) state.undoStack.shift();
+        state.redoStack = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (!state.undoStack.length) return;
+        state.redoStack.push({
+          gridSize: state.gridSize,
+          frames: cloneFrames(state.frames),
+          activeFrameIndex: state.activeFrameIndex,
+          activeLayerIndex: state.activeLayerIndex
+        });
+        const snap = state.undoStack.pop();
+        state.gridSize = snap.gridSize;
+        state.frames = snap.frames;
+        state.activeFrameIndex = snap.activeFrameIndex;
+        state.activeLayerIndex = snap.activeLayerIndex;
+        updateGridSizeUI(state.gridSize);
+        renderLayersUI();
+        renderFilmstripUI();
+        updateHistoryButtons();
+        renderAll();
+      }
+
+      function redo() {
+        if (!state.redoStack.length) return;
+        state.undoStack.push({
+          gridSize: state.gridSize,
+          frames: cloneFrames(state.frames),
+          activeFrameIndex: state.activeFrameIndex,
+          activeLayerIndex: state.activeLayerIndex
+        });
+        const snap = state.redoStack.pop();
+        state.gridSize = snap.gridSize;
+        state.frames = snap.frames;
+        state.activeFrameIndex = snap.activeFrameIndex;
+        state.activeLayerIndex = snap.activeLayerIndex;
+        updateGridSizeUI(state.gridSize);
+        renderLayersUI();
+        renderFilmstripUI();
+        updateHistoryButtons();
+        renderAll();
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
+        document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+      }
+
+      // --- Color Math: HSV, RGB, HEX, Harmony & Pixel Shading ---
+      function hsvToRgb(h, s, v) {
+        h = ((h % 360) + 360) % 360;
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r1 = 0, g1 = 0, b1 = 0;
+        if (h < 60) { r1 = c; g1 = x; }
+        else if (h < 120) { r1 = x; g1 = c; }
+        else if (h < 180) { g1 = c; b1 = x; }
+        else if (h < 240) { g1 = x; b1 = c; }
+        else if (h < 300) { r1 = x; b1 = c; }
+        else { r1 = c; b1 = x; }
+        return {
+          r: Math.round((r1 + m) * 255),
+          g: Math.round((g1 + m) * 255),
+          b: Math.round((b1 + m) * 255)
+        };
+      }
+
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === r) h = 60 * (((g - b) / d) % 6);
+          else if (max === g) h = 60 * ((b - r) / d + 2);
+          else h = 60 * ((r - g) / d + 4);
+        }
+        if (h < 0) h += 360;
+        const s = max === 0 ? 0 : d / max;
+        return { h, s, v: max };
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+      }
+
+      function parseColorToRgbaValues(colorStr) {
+        if (!colorStr) return [0, 0, 0, 0];
+        if (colorStr.startsWith('#')) {
+          const clean = colorStr.replace('#', '');
+          return [
+            parseInt(clean.substring(0, 2), 16),
+            parseInt(clean.substring(2, 4), 16),
+            parseInt(clean.substring(4, 6), 16),
+            255
+          ];
+        }
+        const m = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (m) {
+          return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] !== undefined ? Math.round(parseFloat(m[4]) * 255) : 255];
+        }
+        return [0, 0, 0, 255];
+      }
+
+      function getActiveColorString() {
+        const { r, g, b } = hsvToRgb(state.hsv.h, state.hsv.s, state.hsv.v);
+        if (state.alpha >= 0.999) return rgbToHex(r, g, b);
+        return `rgba(${r}, ${g}, ${b}, ${Number(state.alpha.toFixed(2))})`;
+      }
+
+      function drawHSVSquare() {
+        const c = document.getElementById('hsv-square-canvas');
+        const hCtx = c.getContext('2d');
+        const { r, g, b } = hsvToRgb(state.hsv.h, 1, 1);
+        hCtx.fillStyle = `rgb(${r},${g},${b})`;
+        hCtx.fillRect(0, 0, c.width, c.height);
+
+        const whiteGrad = hCtx.createLinearGradient(0, 0, c.width, 0);
+        whiteGrad.addColorStop(0, 'rgba(255,255,255,1)');
+        whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        hCtx.fillStyle = whiteGrad;
+        hCtx.fillRect(0, 0, c.width, c.height);
+
+        const blackGrad = hCtx.createLinearGradient(0, 0, 0, c.height);
+        blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        blackGrad.addColorStop(1, 'rgba(0,0,0,1)');
+        hCtx.fillStyle = blackGrad;
+        hCtx.fillRect(0, 0, c.width, c.height);
+      }
+
+      function drawHSVHueBar() {
+        const c = document.getElementById('hsv-hue-canvas');
+        const hCtx = c.getContext('2d');
+        const grad = hCtx.createLinearGradient(0, 0, 0, c.height);
+        const stops = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000'];
+        stops.forEach((col, i) => grad.addColorStop(i / 6, col));
+        hCtx.fillStyle = grad;
+        hCtx.fillRect(0, 0, c.width, c.height);
+      }
+
+      function syncColorFromHSV(h, s, v) {
+        state.hsv = { h: ((h % 360) + 360) % 360, s: Math.max(0, Math.min(1, s)), v: Math.max(0, Math.min(1, v)) };
+        const { r, g, b } = hsvToRgb(state.hsv.h, state.hsv.s, state.hsv.v);
+        state.colorHex = rgbToHex(r, g, b);
+
+        document.getElementById('color-picker').value = state.colorHex;
+        document.getElementById('hex-input').value = state.colorHex.toUpperCase();
+        document.getElementById('hsv-cursor').style.left = `${state.hsv.s * 100}%`;
+        document.getElementById('hsv-cursor').style.top = `${(1 - state.hsv.v) * 100}%`;
+        document.getElementById('hsv-hue-cursor').style.top = `${(state.hsv.h / 360) * 100}%`;
+
+        drawHSVSquare();
+        renderShadingRampAndHarmonies();
+      }
+
+      function setColorFromHex(hex, alpha = state.alpha) {
+        if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+        const [r, g, b] = parseColorToRgbaValues(hex);
+        const hsv = rgbToHsv(r, g, b);
+        state.alpha = alpha;
+        document.getElementById('alpha-slider').value = Math.round(alpha * 100);
+        document.getElementById('alpha-value').textContent = `${Math.round(alpha * 100)}%`;
+        syncColorFromHSV(hsv.h, hsv.s, hsv.v);
+      }
+
+      function renderShadingRampAndHarmonies() {
+        const rampEl = document.getElementById('shading-ramp-swatches');
+        rampEl.innerHTML = '';
+        const { h, s, v } = state.hsv;
+
+        const steps = [
+          hsvToRgb(h - 22, Math.min(1, s + 0.16), Math.max(0.12, v - 0.32)),
+          hsvToRgb(h - 10, Math.min(1, s + 0.08), Math.max(0.18, v - 0.16)),
+          hsvToRgb(h, s, v),
+          hsvToRgb(h + 10, Math.max(0.05, s - 0.08), Math.min(1, v + 0.14)),
+          hsvToRgb(h + 22, Math.max(0.05, s - 0.18), Math.min(1, v + 0.28))
+        ];
+        steps.forEach((rgb, i) => {
+          const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+          const btn = document.createElement('button');
+          btn.className = `rounded ring-1 ${i === 2 ? 'ring-white' : 'ring-white/15'} hover:scale-105 transition`;
+          btn.style.backgroundColor = hex;
+          btn.title = hex.toUpperCase();
+          btn.addEventListener('click', () => setColorFromHex(hex, state.alpha));
+          rampEl.appendChild(btn);
+        });
+
+        const harmEl = document.getElementById('harmony-swatches');
+        harmEl.innerHTML = '';
+        let angles = [0, 180];
+        if (state.harmonyType === 'analogous') angles = [-30, -15, 15, 30];
+        else if (state.harmonyType === 'triadic') angles = [0, 120, 240, 180];
+        else if (state.harmonyType === 'split') angles = [0, 150, 210, 180];
+        else angles = [0, 180, (180 + 25) % 360, (180 - 25 + 360) % 360];
+
+        angles.forEach(deg => {
+          const rgb = hsvToRgb(h + deg, s, v);
+          const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+          const btn = document.createElement('button');
+          btn.className = 'rounded ring-1 ring-white/15 hover:scale-105 transition';
+          btn.style.backgroundColor = hex;
+          btn.title = hex.toUpperCase();
+          btn.addEventListener('click', () => setColorFromHex(hex, state.alpha));
+          harmEl.appendChild(btn);
+        });
+      }
+
+      function renderPalette(colors) {
+        const el = document.getElementById('palette-swatches');
+        el.innerHTML = '';
+        colors.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full aspect-square rounded ring-1 ring-white/10 hover:scale-110 transition';
+          btn.style.backgroundColor = hex;
+          btn.title = hex.toUpperCase();
+          btn.addEventListener('click', () => setColorFromHex(hex, 1));
+          el.appendChild(btn);
+        });
+      }
+
+      function extractPaletteFromCanvas() {
+        const set = new Set();
+        const frame = getActiveFrame();
+        frame.layers.forEach(l => {
+          if (!l.visible) return;
+          for (let y = 0; y < state.gridSize; y++) {
+            for (let x = 0; x < state.gridSize; x++) {
+              const val = l.grid[y][x];
+              if (val) {
+                const [r, g, b] = parseColorToRgbaValues(val);
+                set.add(rgbToHex(r, g, b));
+              }
+            }
+          }
+        });
+        const list = Array.from(set).slice(0, 32);
+        if (list.length === 0) return showToast('Canvas is empty');
+        PALETTES.extracted = list;
+        document.getElementById('palette-selector').value = 'extracted';
+        renderPalette(list);
+        showToast(`Extracted ${list.length} unique colors`);
+      }
+
+      // --- Viewport Zoom, Pan & Minimap ---
+      function applyViewportTransform() {
+        panZoomStage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        document.getElementById('zoom-level-label').textContent = `${Math.round(state.zoom * 100)}%`;
+        updateMinimapViewportIndicator();
+      }
+
+      function setZoom(newZoom) {
+        state.zoom = Math.max(0.5, Math.min(5.0, Number(newZoom.toFixed(2))));
+        applyViewportTransform();
+      }
+
+      function resetViewport() {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        applyViewportTransform();
+      }
+
+      function resizeCanvasToFit() {
+        const rect = viewportContainer.getBoundingClientRect();
+        const padding = window.innerWidth < 640 ? 32 : 68;
+        const squareSize = Math.max(180, Math.floor(Math.min(rect.width - padding, rect.height - padding)));
+        const dpr = window.devicePixelRatio || 1;
+
+        canvasWrapper.style.width = `${squareSize}px`;
+        canvasWrapper.style.height = `${squareSize}px`;
+        canvas.width = Math.floor(squareSize * dpr);
+        canvas.height = Math.floor(squareSize * dpr);
+        canvas.style.width = `${squareSize}px`;
+        canvas.style.height = `${squareSize}px`;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderMainCanvas();
+        updateMinimapViewportIndicator();
+      }
+
+      function updateMinimapViewportIndicator() {
+        const rectEl = document.getElementById('minimap-viewport-rect');
+        if (!rectEl) return;
+        const sizePct = Math.min(100, Math.round(100 / state.zoom));
+        const displaySize = parseFloat(canvas.style.width) || 400;
+        const offsetX = 50 - sizePct / 2 - (state.panX / (displaySize * state.zoom)) * 100;
+        const offsetY = 50 - sizePct / 2 - (state.panY / (displaySize * state.zoom)) * 100;
+
+        rectEl.style.width = `${sizePct}%`;
+        rectEl.style.height = `${sizePct}%`;
+        rectEl.style.left = `${Math.max(0, Math.min(100 - sizePct, offsetX))}%`;
+        rectEl.style.top = `${Math.max(0, Math.min(100 - sizePct, offsetY))}%`;
+      }
+
+      // --- 1:1 Grid Resizing ---
+      function setGridSize(newSize) {
+        const clamped = Math.max(2, Math.min(128, Math.floor(Number(newSize) || 16)));
+        if (clamped === state.gridSize) {
+          document.getElementById('custom-grid-size').value = clamped;
+          return;
+        }
+        pushHistory();
+        const oldSize = state.gridSize;
+        const mode = document.getElementById('grid-resize-mode').value;
+
+        state.frames.forEach(frame => {
+          frame.layers.forEach(layer => {
+            const nextGrid = createEmptyGrid(clamped);
+            if (mode === 'resample') {
+              for (let y = 0; y < clamped; y++) {
+                const sy = Math.min(oldSize - 1, Math.floor((y / clamped) * oldSize));
+                for (let x = 0; x < clamped; x++) {
+                  const sx = Math.min(oldSize - 1, Math.floor((x / clamped) * oldSize));
+                  nextGrid[y][x] = layer.grid[sy][sx];
+                }
+              }
+            } else {
+              const limit = Math.min(oldSize, clamped);
+              for (let y = 0; y < limit; y++) {
+                for (let x = 0; x < limit; x++) {
+                  nextGrid[y][x] = layer.grid[y][x];
+                }
+              }
+            }
+            layer.grid = nextGrid;
+          });
+        });
+
+        clearSelection();
+        updateGridSizeUI(clamped);
+        renderAll();
+        showToast(`1:1 Grid resized to ${clamped}×${clamped} (${mode})`);
+      }
+
+      function updateGridSizeUI(size) {
+        state.gridSize = size;
+        document.getElementById('custom-grid-size').value = size;
+        document.getElementById('status-dimensions').textContent = `${size} × ${size} (1:1)`;
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const active = Number(btn.dataset.size) === size;
+          btn.className = active
+            ? 'preset-btn py-1 rounded-md text-[10px] font-mono bg-indigo-600/20 border border-indigo-500 text-indigo-300 font-semibold'
+            : 'preset-btn py-1 rounded-md text-[10px] font-mono bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300';
+        });
+      }
+
+      function updateBackdropUI() {
+        const transBtn = document.getElementById('bg-transparent-btn');
+        const solidBtn = document.getElementById('bg-solid-btn');
+        document.getElementById('bg-color-picker').value = state.bgColor;
+        if (state.bgMode === 'transparent') {
+          transBtn.className = 'flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition';
+          solidBtn.className = 'flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300 hover:bg-ultra-hover transition flex items-center justify-center gap-1.5';
+        } else {
+          solidBtn.className = 'flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition flex items-center justify-center gap-1.5';
+          transBtn.className = 'flex-1 py-1 px-2 rounded-md text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300 hover:bg-ultra-hover transition';
+        }
+      }
+
+      // --- Drawing, Pixel-Perfect Freehand, Shading & Magic Wand ---
+      function getSymmetricPoints(x, y) {
+        const n = state.gridSize;
+        const pts = [{ x, y }];
+        const mx = n - 1 - x;
+        const my = n - 1 - y;
+        if (state.symmetry === 'horizontal' || state.symmetry === 'quad') pts.push({ x: mx, y });
+        if (state.symmetry === 'vertical' || state.symmetry === 'quad') pts.push({ x, y: my });
+        if (state.symmetry === 'quad') pts.push({ x: mx, y: my });
+        if (state.symmetry === 'diagonal') pts.push({ x: y, y: x });
+        return pts;
+      }
+
+      function canWriteCell(x, y) {
+        if (x < 0 || x >= state.gridSize || y < 0 || y >= state.gridSize) return false;
+        if (state.selectionMask) return !!state.selectionMask[y][x];
+        return true;
+      }
+
+      function stampBrushAt(x, y, colorValue, isDither = false) {
+        const layer = getActiveLayer();
+        if (!layer.visible || layer.locked) return;
+
+        const offset = Math.floor((state.brushSize - 1) / 2);
+        for (let dy = 0; dy < state.brushSize; dy++) {
+          for (let dx = 0; dx < state.brushSize; dx++) {
+            const bx = x - offset + dx;
+            const by = y - offset + dy;
+            if (isDither && ((bx + by) % 2 !== 0)) continue;
+
+            for (const pt of getSymmetricPoints(bx, by)) {
+              if (canWriteCell(pt.x, pt.y)) {
+                layer.grid[pt.y][pt.x] = colorValue;
+              }
+            }
+          }
+        }
+      }
+
+      function applyPixelPerfectFilter(strokePts) {
+        if (!state.pixelPerfect || state.brushSize !== 1 || strokePts.length < 3) return;
+        const layer = getActiveLayer();
+        const len = strokePts.length;
+        const p0 = strokePts[len - 3];
+        const p1 = strokePts[len - 2];
+        const p2 = strokePts[len - 1];
+
+        const isAdjacent01 = Math.abs(p0.x - p1.x) + Math.abs(p0.y - p1.y) === 1;
+        const isAdjacent12 = Math.abs(p1.x - p2.x) + Math.abs(p1.y - p2.y) === 1;
+        const isDiagonal02 = Math.abs(p0.x - p2.x) === 1 && Math.abs(p0.y - p2.y) === 1;
+
+        if (isAdjacent01 && isAdjacent12 && isDiagonal02) {
+          for (const pt of getSymmetricPoints(p1.x, p1.y)) {
+            if (canWriteCell(pt.x, pt.y)) {
+              layer.grid[pt.y][pt.x] = null;
+            }
+          }
+          strokePts.splice(len - 2, 1);
+        }
+      }
+
+      function shadeBrushAt(x, y, lighten = true) {
+        const layer = getActiveLayer();
+        if (!layer.visible || layer.locked) return;
+        const offset = Math.floor((state.brushSize - 1) / 2);
+
+        for (let dy = 0; dy < state.brushSize; dy++) {
+          for (let dx = 0; dx < state.brushSize; dx++) {
+            const bx = x - offset + dx;
+            const by = y - offset + dy;
+            for (const pt of getSymmetricPoints(bx, by)) {
+              const key = `${pt.x},${pt.y}`;
+              if (!canWriteCell(pt.x, pt.y) || state.shadedSet.has(key)) continue;
+              const existing = layer.grid[pt.y][pt.x];
+              if (!existing) continue;
+
+              state.shadedSet.add(key);
+              const [r, g, b, a255] = parseColorToRgbaValues(existing);
+              const hsv = rgbToHsv(r, g, b);
+              const step = state.shadeStrength;
+
+              if (lighten) {
+                hsv.v = Math.min(1, hsv.v + step);
+                hsv.s = Math.max(0.04, hsv.s - step * 0.45);
+                if (state.shadeHueShift) hsv.h = (hsv.h + 10) % 360;
+              } else {
+                hsv.v = Math.max(0.06, hsv.v - step);
+                hsv.s = Math.min(1, hsv.s + step * 0.45);
+                if (state.shadeHueShift) hsv.h = (hsv.h - 10 + 360) % 360;
+              }
+              const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+              layer.grid[pt.y][pt.x] = a255 >= 254
+                ? rgbToHex(rgb.r, rgb.g, rgb.b)
+                : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number((a255 / 255).toFixed(2))})`;
+            }
+          }
+        }
+      }
+
+      function getLineCells(x0, y0, x1, y1) {
+        const cells = [];
+        let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+        let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        while (true) {
+          cells.push({ x: x0, y: y0 });
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx) { err += dx; y0 += sy; }
+        }
+        return cells;
+      }
+
+      function getRectCells(x0, y0, x1, y1, filled) {
+        const cells = [];
+        const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if (filled || x === minX || x === maxX || y === minY || y === maxY) cells.push({ x, y });
+          }
+        }
+        return cells;
+      }
+
+      function getCircleCells(x0, y0, x1, y1, filled) {
+        const cells = [];
+        const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        const rx = (maxX - minX) / 2 + 0.35, ry = (maxY - minY) / 2 + 0.35;
+        if (rx <= 0.5 && ry <= 0.5) return [{ x: x0, y: y0 }];
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const distSq = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2);
+            if (filled) {
+              if (distSq <= 1.0) cells.push({ x, y });
+            } else {
+              const inRx = Math.max(0.1, rx - 1.05), inRy = Math.max(0.1, ry - 1.05);
+              const inDist = Math.pow((x - cx) / inRx, 2) + Math.pow((y - cy) / inRy, 2);
+              if (distSq <= 1.0 && (rx <= 1.2 || ry <= 1.2 || inDist >= 1.0)) cells.push({ x, y });
+            }
+          }
+        }
+        return cells;
+      }
+
+      function floodFill(startX, startY, replacementColor) {
+        const layer = getActiveLayer();
+        if (!layer.visible || layer.locked) return;
+        const n = state.gridSize;
+        const targetColor = layer.grid[startY][startX];
+        if (targetColor === replacementColor) return;
+
+        const visited = Array.from({ length: n }, () => Array(n).fill(false));
+        const queue = [{ x: startX, y: startY }];
+        visited[startY][startX] = true;
+
+        while (queue.length > 0) {
+          const { x, y } = queue.shift();
+          for (const pt of getSymmetricPoints(x, y)) {
+            if (canWriteCell(pt.x, pt.y)) layer.grid[pt.y][pt.x] = replacementColor;
+          }
+          for (const nb of [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }]) {
+            if (nb.x >= 0 && nb.x < n && nb.y >= 0 && nb.y < n && !visited[nb.y][nb.x]) {
+              if (layer.grid[nb.y][nb.x] === targetColor) {
+                visited[nb.y][nb.x] = true;
+                queue.push(nb);
+              }
+            }
+          }
+        }
+      }
+
+      function replaceColorGlobally(startX, startY, replacementColor) {
+        const layer = getActiveLayer();
+        if (!layer.visible || layer.locked) return;
+        const targetColor = layer.grid[startY][startX];
+        if (targetColor === replacementColor) return;
+        const n = state.gridSize;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            if (layer.grid[y][x] === targetColor && canWriteCell(x, y)) {
+              layer.grid[y][x] = replacementColor;
+            }
+          }
+        }
+      }
+
+      function magicWandSelect(startX, startY) {
+        const n = state.gridSize;
+        const layer = getActiveLayer();
+        const target = layer.grid[startY][startX];
+        const mask = Array.from({ length: n }, () => Array(n).fill(false));
+        let minX = n, minY = n, maxX = -1, maxY = -1, count = 0;
+
+        const mark = (x, y) => {
+          mask[y][x] = true;
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+          count++;
+        };
+
+        if (!state.wandContiguous) {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (layer.grid[y][x] === target) mark(x, y);
+            }
+          }
+        } else {
+          const queue = [{ x: startX, y: startY }];
+          mark(startX, startY);
+          while (queue.length > 0) {
+            const { x, y } = queue.shift();
+            for (const nb of [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }]) {
+              if (nb.x >= 0 && nb.x < n && nb.y >= 0 && nb.y < n && !mask[nb.y][nb.x] && layer.grid[nb.y][nb.x] === target) {
+                mark(nb.x, nb.y);
+                queue.push(nb);
+              }
+            }
+          }
+        }
+
+        state.selectionMask = mask;
+        state.selectionBounds = { x0: minX, y0: minY, x1: maxX, y1: maxY };
+        updateSelectionToolbar();
+        renderMainCanvas();
+        showToast(`Magic Wand selected ${count} cell(s)`);
+      }
+
+      // --- 1-Click Layer Effects & Filters ---
+      function applyLayerEffect(type) {
+        const layer = getActiveLayer();
+        if (layer.locked) return showToast('Unlock layer first');
+        pushHistory();
+        const n = state.gridSize;
+        const src = layer.grid.map(r => [...r]);
+
+        if (type === 'outline') {
+          const outlineCol = getActiveColorString();
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (src[y][x]) continue;
+              const hasNeighbor = [
+                [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]
+              ].some(([nx, ny]) => nx >= 0 && nx < n && ny >= 0 && ny < n && src[ny][nx]);
+              if (hasNeighbor) layer.grid[y][x] = outlineCol;
+            }
+          }
+          showToast('Applied 1px Auto-Outline');
+        } else if (type === 'shadow') {
+          for (let y = 0; y < n - 1; y++) {
+            for (let x = 0; x < n - 1; x++) {
+              if (src[y][x] && !src[y + 1][x + 1]) {
+                layer.grid[y + 1][x + 1] = 'rgba(0, 0, 0, 0.45)';
+              }
+            }
+          }
+          showToast('Applied Drop Shadow');
+        } else if (type === 'grayscale' || type === 'invert') {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              const val = src[y][x];
+              if (!val) continue;
+              const [r, g, b, a255] = parseColorToRgbaValues(val);
+              let nr = r, ng = g, nb = b;
+              if (type === 'grayscale') {
+                const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+                nr = ng = nb = lum;
+              } else {
+                nr = 255 - r; ng = 255 - g; nb = 255 - b;
+              }
+              layer.grid[y][x] = a255 >= 254 ? rgbToHex(nr, ng, nb) : `rgba(${nr}, ${ng}, ${nb}, ${Number((a255 / 255).toFixed(2))})`;
+            }
+          }
+          showToast(type === 'grayscale' ? 'Converted to Grayscale' : 'Inverted Colors');
+        }
+        renderAll();
+      }
+
+      function applyHSBShift() {
+        const layer = getActiveLayer();
+        if (layer.locked) return showToast('Unlock layer first');
+        const dh = Number(document.getElementById('fx-hue').value);
+        const ds = Number(document.getElementById('fx-sat').value) / 100;
+        const dv = Number(document.getElementById('fx-light').value) / 100;
+        if (dh === 0 && ds === 0 && dv === 0) return;
+
+        pushHistory();
+        const n = state.gridSize;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const val = layer.grid[y][x];
+            if (!val) continue;
+            const [r, g, b, a255] = parseColorToRgbaValues(val);
+            const hsv = rgbToHsv(r, g, b);
+            hsv.h = (hsv.h + dh + 360) % 360;
+            hsv.s = Math.max(0, Math.min(1, hsv.s + ds));
+            hsv.v = Math.max(0, Math.min(1, hsv.v + dv));
+            const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+            layer.grid[y][x] = a255 >= 254 ? rgbToHex(rgb.r, rgb.g, rgb.b) : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number((a255 / 255).toFixed(2))})`;
+          }
+        }
+        renderAll();
+        showToast('Applied HSB Color Shift');
+      }
+
+      // --- Quick Layer Transforms ---
+      function transformActiveLayer(mode, dir = null) {
+        const layer = getActiveLayer();
+        if (layer.locked) return showToast('Unlock layer first');
+        pushHistory();
+        const n = state.gridSize;
+        const src = layer.grid;
+        const dst = createEmptyGrid(n);
+
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            if (mode === 'flipH') dst[y][n - 1 - x] = src[y][x];
+            else if (mode === 'flipV') dst[n - 1 - y][x] = src[y][x];
+            else if (mode === 'rotCW') dst[x][n - 1 - y] = src[y][x];
+            else if (mode === 'rotCCW') dst[n - 1 - x][y] = src[y][x];
+            else if (mode === 'shift') {
+              let nx = x, ny = y;
+              if (dir === 'left') nx = (x - 1 + n) % n;
+              if (dir === 'right') nx = (x + 1) % n;
+              if (dir === 'up') ny = (y - 1 + n) % n;
+              if (dir === 'down') ny = (y + 1) % n;
+              dst[ny][nx] = src[y][x];
+            }
+          }
+        }
+        layer.grid = dst;
+        renderAll();
+      }
+
+      // --- Selection, Clipboard & Floating Paste ---
+      function clearSelection() {
+        state.selectionMask = null;
+        state.selectionBounds = null;
+        updateSelectionToolbar();
+      }
+
+      function commitFloatingPaste() {
+        if (!state.floatingPaste) return;
+        const fp = state.floatingPaste;
+        const layer = getActiveLayer();
+        const n = state.gridSize;
+        for (let r = 0; r < fp.height; r++) {
+          for (let c = 0; c < fp.width; c++) {
+            const val = fp.cells[r][c];
+            const tx = fp.x + c, ty = fp.y + r;
+            if (val && tx >= 0 && tx < n && ty >= 0 && ty < n) {
+              layer.grid[ty][tx] = val;
+            }
+          }
+        }
+        state.floatingPaste = null;
+      }
+
+      function copySelection(cut = false) {
+        if (!state.selectionBounds || !state.selectionMask) return;
+        const { x0, y0, x1, y1 } = state.selectionBounds;
+        const w = x1 - x0 + 1, h = y1 - y0 + 1;
+        const layer = getActiveLayer();
+        const cells = [];
+
+        if (cut) pushHistory();
+
+        for (let r = 0; r < h; r++) {
+          const row = [];
+          for (let c = 0; c < w; c++) {
+            const gx = x0 + c, gy = y0 + r;
+            if (state.selectionMask[gy][gx]) {
+              row.push(layer.grid[gy][gx]);
+              if (cut) layer.grid[gy][gx] = null;
+            } else {
+              row.push(null);
+            }
+          }
+          cells.push(row);
+        }
+        state.clipboard = { width: w, height: h, cells };
+        if (cut) renderAll();
+        showToast(cut ? `Cut ${w}×${h} selection` : `Copied ${w}×${h} selection`);
+      }
+
+      function deleteSelectionContents() {
+        if (!state.selectionMask) return;
+        pushHistory();
+        const layer = getActiveLayer();
+        const n = state.gridSize;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            if (state.selectionMask[y][x]) layer.grid[y][x] = null;
+          }
+        }
+        renderAll();
+        showToast('Cleared selected cells');
+      }
+
+      function pasteClipboard() {
+        if (!state.clipboard) return;
+        commitFloatingPaste();
+        pushHistory();
+        const startX = state.selectionBounds ? state.selectionBounds.x0 : 0;
+        const startY = state.selectionBounds ? state.selectionBounds.y0 : 0;
+        state.floatingPaste = {
+          x: startX,
+          y: startY,
+          width: state.clipboard.width,
+          height: state.clipboard.height,
+          cells: state.clipboard.cells.map(r => [...r])
+        };
+        clearSelection();
+        selectTool('move');
+        renderMainCanvas();
+        showToast('Pasted selection (Drag or Arrow keys to move, Enter to stamp)');
+      }
+
+      function updateSelectionToolbar() {
+        const bar = document.getElementById('selection-toolbar');
+        const statusSel = document.getElementById('status-sel-info');
+        if (state.selectionBounds) {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+          const w = state.selectionBounds.x1 - state.selectionBounds.x0 + 1;
+          const h = state.selectionBounds.y1 - state.selectionBounds.y0 + 1;
+          document.getElementById('selection-dims-label').textContent = `Sel: ${w}×${h}`;
+          statusSel.textContent = `| Sel: ${w}×${h}`;
+        } else {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+          statusSel.textContent = '';
+        }
+      }
+
+      // --- Compositing & Rendering ---
+      function renderFrameLayers(targetCtx, frame, pixelSize, includeBg = true, tintColor = null) {
+        const n = state.gridSize;
+        const cellSize = pixelSize / n;
+
+        targetCtx.save();
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.shadowBlur = 0;
+        targetCtx.shadowColor = 'transparent';
+        targetCtx.shadowOffsetX = 0;
+        targetCtx.shadowOffsetY = 0;
+
+        if (includeBg && state.bgMode === 'solid') {
+          targetCtx.fillStyle = state.bgColor;
+          targetCtx.fillRect(0, 0, pixelSize, pixelSize);
+        }
+
+        for (const layer of frame.layers) {
+          if (!layer.visible || layer.opacity <= 0) continue;
+          targetCtx.save();
+          targetCtx.globalAlpha = layer.opacity;
+          targetCtx.globalCompositeOperation = tintColor ? 'source-over' : (layer.blendMode || 'source-over');
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              const color = layer.grid[y][x];
+              if (color) {
+                targetCtx.fillStyle = tintColor || color;
+                const x0 = Math.round(x * cellSize);
+                const y0 = Math.round(y * cellSize);
+                const x1 = Math.round((x + 1) * cellSize);
+                const y1 = Math.round((y + 1) * cellSize);
+                targetCtx.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+              }
+            }
+          }
+          targetCtx.restore();
+        }
+        targetCtx.restore();
+      }
+
+      function renderMainCanvas() {
+        const displaySize = parseFloat(canvas.style.width) || 400;
+        const n = state.gridSize;
+        const cellSize = displaySize / n;
+
+        ctx.clearRect(0, 0, displaySize, displaySize);
+
+        if (state.bgMode === 'solid') {
+          ctx.fillStyle = state.bgColor;
+          ctx.fillRect(0, 0, displaySize, displaySize);
+        } else if (!state.showCheckerboard) {
+          ctx.fillStyle = '#0d1017';
+          ctx.fillRect(0, 0, displaySize, displaySize);
+        }
+
+        const frameIdx = state.isPlaying ? state.playbackFrameIndex : state.activeFrameIndex;
+        const activeFrame = state.frames[frameIdx] || state.frames[0];
+
+        // Dual-Tint Onion Skinning
+        if (state.onionSkin && !state.isPlaying && state.frames.length > 1) {
+          if (frameIdx > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.25;
+            renderFrameLayers(ctx, state.frames[frameIdx - 1], displaySize, false, '#f43f5e');
+            ctx.restore();
+          }
+          if (frameIdx < state.frames.length - 1) {
+            ctx.save();
+            ctx.globalAlpha = 0.25;
+            renderFrameLayers(ctx, state.frames[frameIdx + 1], displaySize, false, '#22d3ee');
+            ctx.restore();
+          }
+        }
+
+        // Main Frame Artwork (or 3x3 Seamless Tile Mode)
+        if (state.tilePreview) {
+          const tileSize = displaySize / 3;
+          for (let ty = 0; ty < 3; ty++) {
+            for (let tx = 0; tx < 3; tx++) {
+              ctx.save();
+              ctx.translate(tx * tileSize, ty * tileSize);
+              renderFrameLayers(ctx, activeFrame, tileSize, false);
+              if (tx !== 1 || ty !== 1) {
+                ctx.fillStyle = 'rgba(9, 11, 15, 0.25)';
+                ctx.fillRect(0, 0, tileSize, tileSize);
+              } else {
+                ctx.strokeStyle = 'rgba(99, 102, 241, 0.85)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(0, 0, tileSize, tileSize);
+              }
+              ctx.restore();
+            }
+          }
+        } else {
+          renderFrameLayers(ctx, activeFrame, displaySize, false);
+        }
+
+        // Tracing Image Overlay
+        if (state.tracingImage && !state.isPlaying) {
+          ctx.save();
+          ctx.globalAlpha = state.tracingOpacity;
+          const img = state.tracingImage;
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, displaySize, displaySize);
+          ctx.restore();
+        }
+
+        // Floating Paste Preview
+        if (state.floatingPaste && !state.isPlaying) {
+          const fp = state.floatingPaste;
+          ctx.save();
+          for (let r = 0; r < fp.height; r++) {
+            for (let c = 0; c < fp.width; c++) {
+              const val = fp.cells[r][c];
+              if (val) {
+                ctx.fillStyle = val;
+                ctx.fillRect((fp.x + c) * cellSize, (fp.y + r) * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(fp.x * cellSize, fp.y * cellSize, fp.width * cellSize, fp.height * cellSize);
+          ctx.restore();
+        }
+
+        // Shape / Tool Live Preview
+        if (state.previewCells.length > 0 && !state.isPlaying) {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = getActiveColorString();
+          for (const c of state.previewCells) {
+            if (c.x >= 0 && c.x < n && c.y >= 0 && c.y < n) {
+              ctx.fillRect(c.x * cellSize, c.y * cellSize, cellSize, cellSize);
+            }
+          }
+          ctx.restore();
+        }
+
+        // Grid Lines
+        if (state.showGridLines && !state.tilePreview && n <= 96) {
+          ctx.strokeStyle = state.bgMode === 'solid' ? 'rgba(128, 128, 128, 0.25)' : 'rgba(255, 255, 255, 0.1)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 1; i < n; i++) {
+            const pos = Math.round(i * cellSize) + 0.5;
+            ctx.moveTo(pos, 0);
+            ctx.lineTo(pos, displaySize);
+            ctx.moveTo(0, pos);
+            ctx.lineTo(displaySize, pos);
+          }
+          ctx.stroke();
+        }
+
+        // Symmetry Axes & Center Guides
+        if (state.showCenterGuides || state.symmetry !== 'none') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          const mid = displaySize / 2;
+          if (state.showCenterGuides || state.symmetry === 'horizontal' || state.symmetry === 'quad') {
+            ctx.moveTo(mid, 0); ctx.lineTo(mid, displaySize);
+          }
+          if (state.showCenterGuides || state.symmetry === 'vertical' || state.symmetry === 'quad') {
+            ctx.moveTo(0, mid); ctx.lineTo(displaySize, mid);
+          }
+          if (state.symmetry === 'diagonal') {
+            ctx.moveTo(0, 0); ctx.lineTo(displaySize, displaySize);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Selection Mask Overlay
+        if (state.selectionMask && !state.isPlaying) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
+          ctx.strokeStyle = '#818cf8';
+          ctx.lineWidth = 1.5;
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (state.selectionMask[y][x]) {
+                ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+          if (state.selectionBounds) {
+            const b = state.selectionBounds;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(b.x0 * cellSize, b.y0 * cellSize, (b.x1 - b.x0 + 1) * cellSize, (b.y1 - b.y0 + 1) * cellSize);
+          }
+          ctx.restore();
+        }
+
+        // Hover Brush Cursor Footprint
+        if (state.hoverCell && !state.isPlaying && !state.isPanning && !state.tilePreview) {
+          const { x, y } = state.hoverCell;
+          const offset = Math.floor((state.brushSize - 1) / 2);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect((x - offset) * cellSize + 0.5, (y - offset) * cellSize + 0.5, state.brushSize * cellSize - 1, state.brushSize * cellSize - 1);
+          ctx.restore();
+        }
+      }
+
+      function renderMinimap() {
+        minimapCtx.clearRect(0, 0, 112, 112);
+        const frame = getActiveFrame();
+        if (frame) renderFrameLayers(minimapCtx, frame, 112, true);
+      }
+
+      function renderAll() {
+        renderMainCanvas();
+        renderMinimap();
+        renderFilmstripUI();
+        saveToLocalStorage();
+      }
+
+      // --- Layers & Timeline UI ---
+      function renderLayersUI() {
+        const list = document.getElementById('layers-list');
+        list.innerHTML = '';
+        const frame = getActiveFrame();
+        const activeLayer = getActiveLayer();
+
+        document.getElementById('active-layer-blend').value = activeLayer.blendMode || 'source-over';
+        document.getElementById('active-layer-opacity').value = Math.round(activeLayer.opacity * 100);
+        document.getElementById('active-layer-opacity-label').textContent = `${Math.round(activeLayer.opacity * 100)}%`;
+
+        for (let i = frame.layers.length - 1; i >= 0; i--) {
+          const lyr = frame.layers[i];
+          const isSelected = i === state.activeLayerIndex;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border text-xs cursor-pointer transition ${
+            isSelected
+              ? 'bg-indigo-600/20 border-indigo-500/70 text-white'
+              : 'bg-ultra-surface/60 border-ultra-border text-slate-300 hover:bg-ultra-hover'
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <button data-act="vis" class="text-[11px] px-1 rounded hover:bg-white/10 ${lyr.visible ? 'text-indigo-400' : 'text-slate-600'}" title="Toggle Visibility">${lyr.visible ? '👁' : '—'}</button>
+              <span class="truncate font-medium text-[11px]">${lyr.name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-act="lock" class="text-[10px] px-1 rounded hover:bg-white/10 ${lyr.locked ? 'text-amber-400' : 'text-slate-500'}" title="Lock Layer">${lyr.locked ? '🔒' : '🔓'}</button>
+              <button data-act="up" class="text-[10px] px-1 rounded hover:bg-white/10 text-slate-400" title="Move Up">↑</button>
+              <button data-act="down" class="text-[10px] px-1 rounded hover:bg-white/10 text-slate-400" title="Move Down">↓</button>
+            </div>
+          `;
+
+          row.addEventListener('click', e => {
+            const act = e.target.dataset.act;
+            if (act === 'vis') {
+              lyr.visible = !lyr.visible;
+              renderLayersUI();
+              renderAll();
+            } else if (act === 'lock') {
+              lyr.locked = !lyr.locked;
+              renderLayersUI();
+            } else if (act === 'up' && i < frame.layers.length - 1) {
+              pushHistory();
+              [frame.layers[i], frame.layers[i + 1]] = [frame.layers[i + 1], frame.layers[i]];
+              state.activeLayerIndex = i + 1;
+              renderLayersUI();
+              renderAll();
+            } else if (act === 'down' && i > 0) {
+              pushHistory();
+              [frame.layers[i], frame.layers[i - 1]] = [frame.layers[i - 1], frame.layers[i]];
+              state.activeLayerIndex = i - 1;
+              renderLayersUI();
+              renderAll();
+            } else {
+              state.activeLayerIndex = i;
+              renderLayersUI();
+            }
+          });
+
+          list.appendChild(row);
+        }
+      }
+
+      function renderFilmstripUI() {
+        const strip = document.getElementById('frame-filmstrip');
+        strip.innerHTML = '';
+
+        state.frames.forEach((frm, idx) => {
+          const activeIdx = state.isPlaying ? state.playbackFrameIndex : state.activeFrameIndex;
+          const isCurrent = idx === activeIdx;
+
+          const card = document.createElement('button');
+          card.className = `relative shrink-0 w-12 h-12 rounded-lg checkerboard overflow-hidden border-2 transition ${
+            isCurrent ? 'border-indigo-500 ring-2 ring-indigo-500/35' : 'border-ultra-border opacity-75 hover:opacity-100'
+          }`;
+          card.title = `Frame ${idx + 1}`;
+
+          const thumb = document.createElement('canvas');
+          thumb.width = 48;
+          thumb.height = 48;
+          thumb.className = 'w-full h-full block';
+          thumb.style.imageRendering = 'pixelated';
+          renderFrameLayers(thumb.getContext('2d'), frm, 48, true);
+
+          const badge = document.createElement('span');
+          badge.className = 'absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-[9px] font-mono text-white';
+          badge.textContent = idx + 1;
+
+          card.appendChild(thumb);
+          card.appendChild(badge);
+          card.addEventListener('click', () => {
+            if (state.isPlaying) togglePlayback();
+            commitFloatingPaste();
+            state.activeFrameIndex = idx;
+            state.activeLayerIndex = Math.min(state.activeLayerIndex, frm.layers.length - 1);
+            renderLayersUI();
+            renderAll();
+          });
+
+          strip.appendChild(card);
+        });
+      }
+
+      function togglePlayback() {
+        state.isPlaying = !state.isPlaying;
+        const label = document.getElementById('play-label');
+        const icon = document.getElementById('play-icon');
+
+        if (state.isPlaying) {
+          if (state.frames.length < 2) {
+            state.isPlaying = false;
+            return showToast('Add at least 2 frames to play animation');
+          }
+          commitFloatingPaste();
+          state.playbackFrameIndex = state.activeFrameIndex;
+          label.textContent = 'Stop';
+          icon.innerHTML = '<rect x="6" y="6" width="12" height="12"/>';
+          state.animTimer = setInterval(() => {
+            if (state.playbackFrameIndex + 1 < state.frames.length) {
+              state.playbackFrameIndex++;
+            } else if (state.loopAnim) {
+              state.playbackFrameIndex = 0;
+            } else {
+              togglePlayback();
+              return;
+            }
+            renderMainCanvas();
+            renderFilmstripUI();
+          }, 1000 / state.fps);
+        } else {
+          clearInterval(state.animTimer);
+          state.animTimer = null;
+          label.textContent = 'Play';
+          icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+          renderMainCanvas();
+          renderFilmstripUI();
+        }
+      }
+
+      // --- Tool Selection & Pointer Handling ---
+      function selectTool(toolName) {
+        if (state.floatingPaste && toolName !== 'move') commitFloatingPaste();
+        state.tool = toolName;
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          const active = btn.dataset.tool === toolName;
+          btn.className = active
+            ? 'tool-btn active relative w-9 h-9 rounded-lg flex items-center justify-center transition bg-indigo-600 text-white tool-active-glow'
+            : 'tool-btn relative w-9 h-9 rounded-lg flex items-center justify-center transition text-slate-400 hover:text-white hover:bg-ultra-hover';
+        });
+
+        const showSize = ['brush', 'shade', 'dither', 'eraser'].includes(toolName);
+        document.getElementById('ribbon-brush-size').classList.toggle('hidden', !showSize);
+        document.getElementById('ribbon-pixel-perfect').classList.toggle('hidden', toolName !== 'brush');
+
+        const shadeOpts = document.getElementById('ribbon-shade-opts');
+        shadeOpts.classList.toggle('hidden', toolName !== 'shade');
+        shadeOpts.classList.toggle('flex', toolName === 'shade');
+
+        const shapeOpts = document.getElementById('ribbon-shape-opts');
+        shapeOpts.classList.toggle('hidden', !['rect', 'circle'].includes(toolName));
+        shapeOpts.classList.toggle('flex', ['rect', 'circle'].includes(toolName));
+
+        const wandOpts = document.getElementById('ribbon-wand-opts');
+        wandOpts.classList.toggle('hidden', toolName !== 'wand');
+        wandOpts.classList.toggle('flex', toolName === 'wand');
+
+        renderMainCanvas();
+      }
+
+      function getCellFromPointerEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const relX = (e.clientX - rect.left) / rect.width;
+        const relY = (e.clientY - rect.top) / rect.height;
+        const x = Math.floor(relX * state.gridSize);
+        const y = Math.floor(relY * state.gridSize);
+        if (x < 0 || x >= state.gridSize || y < 0 || y >= state.gridSize) return null;
+        return { x, y };
+      }
+
+      function updateHoverTelemetry(cell) {
+        state.hoverCell = cell;
+        const coordsEl = document.getElementById('status-coords');
+        const hexEl = document.getElementById('status-hover-hex');
+        const swatchEl = document.getElementById('status-hover-swatch');
+
+        if (!cell) {
+          coordsEl.textContent = 'X: —, Y: —';
+          hexEl.textContent = 'Empty';
+          swatchEl.style.backgroundColor = 'transparent';
+          return;
+        }
+        coordsEl.textContent = `X: ${cell.x}, Y: ${cell.y}`;
+        const layer = getActiveLayer();
+        const val = layer.grid[cell.y][cell.x];
+        if (val) {
+          hexEl.textContent = val.toUpperCase();
+          swatchEl.style.backgroundColor = val;
+        } else {
+          hexEl.textContent = 'Transparent';
+          swatchEl.style.backgroundColor = 'transparent';
+        }
+      }
+
+      function handlePointerDown(e) {
+        if (state.isPlaying) return;
+        if (state.isSpaceDown || e.button === 1) {
+          state.isPanning = true;
+          state.panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+          canvas.style.cursor = 'grabbing';
+          return;
+        }
+
+        const cell = getCellFromPointerEvent(e);
+        if (!cell) return;
+
+        // Alt+Click Eyedropper Shortcut
+        if (e.altKey || state.tool === 'eyedropper') {
+          const frame = getActiveFrame();
+          for (let i = frame.layers.length - 1; i >= 0; i--) {
+            if (!frame.layers[i].visible) continue;
+            const picked = frame.layers[i].grid[cell.y][cell.x];
+            if (picked) {
+              const [r, g, b, a255] = parseColorToRgbaValues(picked);
+              setColorFromHex(rgbToHex(r, g, b), a255 / 255);
+              showToast(`Sampled ${rgbToHex(r, g, b).toUpperCase()}`);
+              return;
+            }
+          }
+          return;
+        }
+
+        const layer = getActiveLayer();
+        if (layer.locked && !['select', 'wand'].includes(state.tool)) {
+          return showToast('Active layer is locked');
+        }
+
+        const isRightClick = e.button === 2;
+        state.isDrawing = true;
+        state.startCell = cell;
+        state.lastCell = cell;
+        state.strokePoints = [cell];
+        state.shadedSet.clear();
+
+        if (state.tool === 'wand') {
+          magicWandSelect(cell.x, cell.y);
+          state.isDrawing = false;
+          return;
+        }
+
+        if (state.tool === 'select') {
+          state.previewCells = [cell];
+          renderMainCanvas();
+          return;
+        }
+
+        if (state.tool === 'move') {
+          state.moveDragStart = cell;
+          if (!state.floatingPaste) {
+            pushHistory();
+            state.moveSnapshot = layer.grid.map(r => [...r]);
+          }
+          return;
+        }
+
+        pushHistory();
+        const activeCol = isRightClick ? null : getActiveColorString();
+
+        if (state.tool === 'brush') {
+          stampBrushAt(cell.x, cell.y, activeCol, false);
+        } else if (state.tool === 'dither') {
+          stampBrushAt(cell.x, cell.y, activeCol, true);
+        } else if (state.tool === 'eraser') {
+          stampBrushAt(cell.x, cell.y, null, false);
+        } else if (state.tool === 'shade') {
+          shadeBrushAt(cell.x, cell.y, !isRightClick);
+        } else if (state.tool === 'fill') {
+          floodFill(cell.x, cell.y, activeCol);
+          state.isDrawing = false;
+        } else if (state.tool === 'replace') {
+          replaceColorGlobally(cell.x, cell.y, activeCol);
+          state.isDrawing = false;
+        } else if (['line', 'rect', 'circle'].includes(state.tool)) {
+          state.previewCells = [cell];
+        }
+
+        renderMainCanvas();
+      }
+
+      function handlePointerMove(e) {
+        if (state.isPanning) {
+          state.panX = e.clientX - state.panStart.x;
+          state.panY = e.clientY - state.panStart.y;
+          applyViewportTransform();
+          return;
+        }
+
+        const cell = getCellFromPointerEvent(e);
+        updateHoverTelemetry(cell);
+
+        if (!state.isDrawing || !cell) {
+          renderMainCanvas();
+          return;
+        }
+
+        const isRightClick = (e.buttons & 2) === 2;
+        const activeCol = isRightClick ? null : getActiveColorString();
+
+        if (state.tool === 'brush' || state.tool === 'dither' || state.tool === 'eraser') {
+          const col = state.tool === 'eraser' ? null : activeCol;
+          const dither = state.tool === 'dither';
+          const line = getLineCells(state.lastCell.x, state.lastCell.y, cell.x, cell.y);
+          for (const pt of line) {
+            stampBrushAt(pt.x, pt.y, col, dither);
+            if (state.tool === 'brush' && !isRightClick) {
+              const prev = state.strokePoints[state.strokePoints.length - 1];
+              if (!prev || prev.x !== pt.x || prev.y !== pt.y) {
+                state.strokePoints.push(pt);
+                applyPixelPerfectFilter(state.strokePoints);
+              }
+            }
+          }
+          state.lastCell = cell;
+        } else if (state.tool === 'shade') {
+          const line = getLineCells(state.lastCell.x, state.lastCell.y, cell.x, cell.y);
+          for (const pt of line) shadeBrushAt(pt.x, pt.y, !isRightClick);
+          state.lastCell = cell;
+        } else if (state.tool === 'line') {
+          state.previewCells = getLineCells(state.startCell.x, state.startCell.y, cell.x, cell.y);
+        } else if (state.tool === 'rect') {
+          state.previewCells = getRectCells(state.startCell.x, state.startCell.y, cell.x, cell.y, state.shapeFilled);
+        } else if (state.tool === 'circle') {
+          state.previewCells = getCircleCells(state.startCell.x, state.startCell.y, cell.x, cell.y, state.shapeFilled);
+        } else if (state.tool === 'select') {
+          state.previewCells = getRectCells(state.startCell.x, state.startCell.y, cell.x, cell.y, true);
+        } else if (state.tool === 'move' && state.moveDragStart) {
+          const dx = cell.x - state.moveDragStart.x;
+          const dy = cell.y - state.moveDragStart.y;
+          if (state.floatingPaste) {
+            state.floatingPaste.x += dx;
+            state.floatingPaste.y += dy;
+            state.moveDragStart = cell;
+          } else if (state.moveSnapshot) {
+            const n = state.gridSize;
+            const layer = getActiveLayer();
+            const next = createEmptyGrid(n);
+            for (let y = 0; y < n; y++) {
+              for (let x = 0; x < n; x++) {
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
+                  next[ny][nx] = state.moveSnapshot[y][x];
+                }
+              }
+            }
+            layer.grid = next;
+          }
+        }
+
+        renderMainCanvas();
+      }
+
+      function handlePointerUp(e) {
+        if (state.isPanning) {
+          state.isPanning = false;
+          canvas.style.cursor = state.isSpaceDown ? 'grab' : 'crosshair';
+          return;
+        }
+        if (!state.isDrawing) return;
+
+        const cell = getCellFromPointerEvent(e) || state.lastCell;
+        const isRightClick = e.button === 2;
+        const activeCol = isRightClick ? null : getActiveColorString();
+
+        if (state.tool === 'select' && state.startCell && cell) {
+          const n = state.gridSize;
+          const x0 = Math.min(state.startCell.x, cell.x);
+          const y0 = Math.min(state.startCell.y, cell.y);
+          const x1 = Math.max(state.startCell.x, cell.x);
+          const y1 = Math.max(state.startCell.y, cell.y);
+          const mask = Array.from({ length: n }, () => Array(n).fill(false));
+          for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) mask[y][x] = true;
+          }
+          state.selectionMask = mask;
+          state.selectionBounds = { x0, y0, x1, y1 };
+          updateSelectionToolbar();
+        } else if (['line', 'rect', 'circle'].includes(state.tool) && state.previewCells.length > 0) {
+          const layer = getActiveLayer();
+          for (const c of state.previewCells) {
+            for (const pt of getSymmetricPoints(c.x, c.y)) {
+              if (canWriteCell(pt.x, pt.y)) layer.grid[pt.y][pt.x] = activeCol;
+            }
+          }
+        }
+
+        state.isDrawing = false;
+        state.previewCells = [];
+        state.moveSnapshot = null;
+        renderAll();
+      }
+
+      // --- Export Engine (SVG, PNG, WebP, JPEG, ICO, GIF, Sprite Sheet, CSS, JSX, HTML, JSON) ---
+      function getExportShadowSettings() {
+        const enabled = document.getElementById('export-drop-shadow-toggle').checked;
+        const offsetX = Number(document.getElementById('export-shadow-x').value) || 0;
+        const offsetY = Number(document.getElementById('export-shadow-y').value) || 0;
+        const blur = Number(document.getElementById('export-shadow-blur').value) || 0;
+        const opacity = (Number(document.getElementById('export-shadow-opacity').value) || 45) / 100;
+        const hex = document.getElementById('export-shadow-color').value || '#000000';
+        const [r, g, b] = parseColorToRgbaValues(hex);
+        return {
+          enabled,
+          offsetX,
+          offsetY,
+          blur,
+          opacity,
+          hex,
+          rgba: `rgba(${r}, ${g}, ${b}, ${Number(opacity.toFixed(2))})`
+        };
+      }
+
+      function flattenFrameToGrid(frame) {
+        const n = state.gridSize;
+        const off = document.createElement('canvas');
+        off.width = n;
+        off.height = n;
+        const oCtx = off.getContext('2d');
+        oCtx.imageSmoothingEnabled = false;
+        renderFrameLayers(oCtx, frame, n, false);
+        const imgData = oCtx.getImageData(0, 0, n, n).data;
+        const grid = createEmptyGrid(n);
+
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const idx = (y * n + x) * 4;
+            const a = imgData[idx + 3];
+            if (a > 0) {
+              const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+              grid[y][x] = a >= 254 ? rgbToHex(r, g, b) : `rgba(${r}, ${g}, ${b}, ${Number((a / 255).toFixed(2))})`;
+            }
+          }
+        }
+        return grid;
+      }
+
+      function getProcessedExportGrid(frame, trim = false, padding = 0) {
+        const n = state.gridSize;
+        const rawGrid = flattenFrameToGrid(frame);
+        let minX = 0, minY = 0, maxX = n - 1, maxY = n - 1;
+
+        if (trim) {
+          let tMinX = n, tMinY = n, tMaxX = -1, tMaxY = -1;
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (rawGrid[y][x]) {
+                tMinX = Math.min(tMinX, x); tMaxX = Math.max(tMaxX, x);
+                tMinY = Math.min(tMinY, y); tMaxY = Math.max(tMaxY, y);
+              }
+            }
+          }
+          if (tMaxX >= tMinX && tMaxY >= tMinY) {
+            minX = tMinX; minY = tMinY; maxX = tMaxX; maxY = tMaxY;
+          }
+        }
+
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        const coreSize = Math.max(bw, bh);
+        const finalSize = coreSize + padding * 2;
+        const outGrid = createEmptyGrid(finalSize);
+
+        const offsetX = padding + Math.floor((coreSize - bw) / 2);
+        const offsetY = padding + Math.floor((coreSize - bh) / 2);
+
+        for (let y = 0; y < bh; y++) {
+          for (let x = 0; x < bw; x++) {
+            outGrid[offsetY + y][offsetX + x] = rawGrid[minY + y][minX + x];
+          }
+        }
+        return { size: finalSize, grid: outGrid };
+      }
+
+      function generateSVGString(includeGridLines = false, cellShape = 'square') {
+        const trim = document.getElementById('export-trim-bounds').checked;
+        const padding = Number(document.getElementById('export-padding').value);
+        const shadow = getExportShadowSettings();
+        const { size: n, grid } = getProcessedExportGrid(getActiveFrame(), trim, padding);
+        const unit = 10;
+        const viewSize = n * unit;
+
+        const lines = [
+          `<?xml version="1.0" encoding="UTF-8"?>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewSize} ${viewSize}" width="${viewSize}" height="${viewSize}"${cellShape === 'square' ? ' shape-rendering="crispEdges"' : ''}>`
+        ];
+
+        if (shadow.enabled) {
+          const dx = shadow.offsetX * unit;
+          const dy = shadow.offsetY * unit;
+          const stdDev = Number((shadow.blur * (unit / 12)).toFixed(2));
+          lines.push(`  <defs>`);
+          lines.push(`    <filter id="pixelgrid-drop-shadow" x="-30%" y="-30%" width="160%" height="160%">`);
+          lines.push(`      <feDropShadow dx="${dx}" dy="${dy}" stdDeviation="${stdDev}" flood-color="${shadow.hex}" flood-opacity="${Number(shadow.opacity.toFixed(2))}" />`);
+          lines.push(`    </filter>`);
+          lines.push(`  </defs>`);
+        }
+
+        if (state.bgMode === 'solid') {
+          lines.push(`  <rect x="0" y="0" width="${viewSize}" height="${viewSize}" fill="${state.bgColor}" />`);
+        }
+
+        lines.push(shadow.enabled ? `  <g filter="url(#pixelgrid-drop-shadow)">` : `  <g>`);
+
+        if (cellShape === 'square') {
+          for (let y = 0; y < n; y++) {
+            let x = 0;
+            while (x < n) {
+              const color = grid[y][x];
+              if (!color) { x++; continue; }
+              let run = 1;
+              while (x + run < n && grid[y][x + run] === color) run++;
+              lines.push(`    <rect x="${x * unit}" y="${y * unit}" width="${run * unit}" height="${unit}" fill="${color}" />`);
+              x += run;
+            }
+          }
+        } else if (cellShape === 'rounded') {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x]) lines.push(`    <rect x="${x * unit + 0.5}" y="${y * unit + 0.5}" width="${unit - 1}" height="${unit - 1}" rx="2.5" fill="${grid[y][x]}" />`);
+            }
+          }
+        } else if (cellShape === 'circle') {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x]) lines.push(`    <circle cx="${x * unit + unit / 2}" cy="${y * unit + unit / 2}" r="${unit * 0.43}" fill="${grid[y][x]}" />`);
+            }
+          }
+        } else if (cellShape === 'blueprint') {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x]) lines.push(`    <rect x="${x * unit + 0.6}" y="${y * unit + 0.6}" width="${unit - 1.2}" height="${unit - 1.2}" fill="none" stroke="${grid[y][x]}" stroke-width="1.2" />`);
+            }
+          }
+        }
+
+        lines.push(`  </g>`);
+
+        if (includeGridLines) {
+          lines.push(`  <g stroke="rgba(128,128,128,0.35)" stroke-width="0.5">`);
+          for (let i = 1; i < n; i++) {
+            const pos = i * unit;
+            lines.push(`    <line x1="${pos}" y1="0" x2="${pos}" y2="${viewSize}" />`);
+            lines.push(`    <line x1="0" y1="${pos}" x2="${viewSize}" y2="${pos}" />`);
+          }
+          lines.push(`  </g>`);
+        }
+
+        lines.push(`</svg>`);
+        return lines.join('\n');
+      }
+
+      function renderFrameToOffscreen(frame, targetSize, includeGridLines = false, forceOpaqueBg = false) {
+        const trim = document.getElementById('export-trim-bounds').checked;
+        const padding = Number(document.getElementById('export-padding').value);
+        const shadow = getExportShadowSettings();
+        const { size: n, grid } = getProcessedExportGrid(frame, trim, padding);
+        const dim = targetSize === 'native' ? n : Number(targetSize);
+
+        const off = document.createElement('canvas');
+        off.width = dim; off.height = dim;
+        const oCtx = off.getContext('2d');
+        oCtx.imageSmoothingEnabled = false;
+        oCtx.shadowBlur = 0;
+        oCtx.shadowColor = 'transparent';
+        oCtx.shadowOffsetX = 0;
+        oCtx.shadowOffsetY = 0;
+
+        if (state.bgMode === 'solid' || forceOpaqueBg) {
+          oCtx.fillStyle = state.bgMode === 'solid' ? state.bgColor : '#ffffff';
+          oCtx.fillRect(0, 0, dim, dim);
+        }
+
+        const cellPx = dim / n;
+        const drawCells = (targetContext) => {
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x]) {
+                targetContext.fillStyle = grid[y][x];
+                const x0 = Math.round(x * cellPx);
+                const y0 = Math.round(y * cellPx);
+                const x1 = Math.round((x + 1) * cellPx);
+                const y1 = Math.round((y + 1) * cellPx);
+                targetContext.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+              }
+            }
+          }
+        };
+
+        if (shadow.enabled) {
+          const artLayer = document.createElement('canvas');
+          artLayer.width = dim; artLayer.height = dim;
+          const aCtx = artLayer.getContext('2d');
+          aCtx.imageSmoothingEnabled = false;
+          drawCells(aCtx);
+
+          oCtx.save();
+          oCtx.shadowColor = shadow.rgba;
+          oCtx.shadowOffsetX = Math.round(shadow.offsetX * cellPx);
+          oCtx.shadowOffsetY = Math.round(shadow.offsetY * cellPx);
+          oCtx.shadowBlur = Math.round(shadow.blur * (dim / 256));
+          oCtx.drawImage(artLayer, 0, 0);
+          oCtx.restore();
+        } else {
+          drawCells(oCtx);
+        }
+
+        if (includeGridLines && dim >= n * 4) {
+          oCtx.strokeStyle = 'rgba(128,128,128,0.35)';
+          oCtx.lineWidth = Math.max(1, Math.floor(dim / 512));
+          oCtx.beginPath();
+          for (let i = 1; i < n; i++) {
+            const pos = Math.round(i * cellPx) + 0.5;
+            oCtx.moveTo(pos, 0); oCtx.lineTo(pos, dim);
+            oCtx.moveTo(0, pos); oCtx.lineTo(dim, pos);
+          }
+          oCtx.stroke();
+        }
+        return off;
+      }
+
+      async function generateICOBlob() {
+        const c32 = renderFrameToOffscreen(getActiveFrame(), 32, false, false);
+        const pngBlob = await new Promise(res => c32.toBlob(res, 'image/png'));
+        const pngBuf = new Uint8Array(await pngBlob.arrayBuffer());
+
+        const header = new Uint8Array(22);
+        const view = new DataView(header.buffer);
+        view.setUint16(0, 0, true);
+        view.setUint16(2, 1, true);
+        view.setUint16(4, 1, true);
+        header[6] = 32;
+        header[7] = 32;
+        header[8] = 0;
+        header[9] = 0;
+        view.setUint16(10, 1, true);
+        view.setUint16(12, 32, true);
+        view.setUint32(14, pngBuf.length, true);
+        view.setUint32(18, 22, true);
+
+        return new Blob([header, pngBuf], { type: 'image/x-icon' });
+      }
+
+      function generateGIFBlob(targetSize = 256) {
+        const dim = targetSize === 'native' ? state.gridSize : Math.min(512, Number(targetSize));
+        const delayCs = Math.max(2, Math.round(100 / state.fps));
+        const bytes = [];
+        const writeStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+        const writeU16 = v => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
+
+        // Build 256-color palette (index 255 reserved for transparency)
+        const palette = [[0, 0, 0]];
+        const colorMap = new Map();
+        const frameCanvases = state.frames.map(f => renderFrameToOffscreen(f, dim, false, false));
+
+        frameCanvases.forEach(fc => {
+          const data = fc.getContext('2d').getImageData(0, 0, dim, dim).data;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 128) continue;
+            const qr = data[i] & 0xf8, qg = data[i + 1] & 0xf8, qb = data[i + 2] & 0xf8;
+            const key = (qr << 16) | (qg << 8) | qb;
+            if (!colorMap.has(key) && palette.length < 255) {
+              colorMap.set(key, palette.length);
+              palette.push([qr, qg, qb]);
+            }
+          }
+        });
+        while (palette.length < 256) palette.push([0, 0, 0]);
+
+        writeStr('GIF89a');
+        writeU16(dim);
+        writeU16(dim);
+        bytes.push(0xf7, 255, 0);
+        palette.forEach(([r, g, b]) => bytes.push(r, g, b));
+
+        // Netscape 2.0 Loop Block
+        bytes.push(0x21, 0xff, 0x0b);
+        writeStr('NETSCAPE2.0');
+        bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+        frameCanvases.forEach(fc => {
+          const data = fc.getContext('2d').getImageData(0, 0, dim, dim).data;
+          const indices = new Uint8Array(dim * dim);
+          for (let p = 0, i = 0; p < indices.length; p++, i += 4) {
+            if (data[i + 3] < 128) {
+              indices[p] = 255;
+            } else {
+              const key = ((data[i] & 0xf8) << 16) | ((data[i + 1] & 0xf8) << 8) | (data[i + 2] & 0xf8);
+              indices[p] = colorMap.get(key) ?? 0;
+            }
+          }
+
+          // Graphic Control Extension
+          bytes.push(0x21, 0xf9, 0x04, 0x09);
+          writeU16(delayCs);
+          bytes.push(255, 0x00);
+
+          // Image Descriptor
+          bytes.push(0x2c);
+          writeU16(0); writeU16(0); writeU16(dim); writeU16(dim);
+          bytes.push(0x00);
+
+          // LZW Compression (minCodeSize = 8)
+          const minCodeSize = 8;
+          bytes.push(minCodeSize);
+          const clearCode = 1 << minCodeSize;
+          const eoiCode = clearCode + 1;
+          let codeSize = minCodeSize + 1;
+          let nextCode = eoiCode + 1;
+          let dict = new Map();
+
+          const subBlock = [];
+          let bitBuf = 0, bitCount = 0;
+          const emit = code => {
+            bitBuf |= (code << bitCount);
+            bitCount += codeSize;
+            while (bitCount >= 8) {
+              subBlock.push(bitBuf & 0xff);
+              bitBuf >>= 8;
+              bitCount -= 8;
+              if (subBlock.length === 255) {
+                bytes.push(255, ...subBlock);
+                subBlock.length = 0;
+              }
+            }
+          };
+
+          emit(clearCode);
+          let prefix = indices[0];
+          for (let i = 1; i < indices.length; i++) {
+            const k = indices[i];
+            const pair = (prefix << 8) | k;
+            if (dict.has(pair)) {
+              prefix = dict.get(pair);
+            } else {
+              emit(prefix);
+              if (nextCode < 4096) {
+                dict.set(pair, nextCode++);
+                if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+              } else {
+                emit(clearCode);
+                dict.clear();
+                codeSize = minCodeSize + 1;
+                nextCode = eoiCode + 1;
+              }
+              prefix = k;
+            }
+          }
+          emit(prefix);
+          emit(eoiCode);
+          if (bitCount > 0) subBlock.push(bitBuf & 0xff);
+          if (subBlock.length > 0) bytes.push(subBlock.length, ...subBlock);
+          bytes.push(0x00);
+        });
+
+        bytes.push(0x3b);
+        return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+      }
+
+      function generateSpriteSheetCanvas(targetSize, layout = 'strip') {
+        const count = state.frames.length;
+        const dim = targetSize === 'native' ? state.gridSize : Number(targetSize);
+        const cols = layout === 'atlas' ? Math.ceil(Math.sqrt(count)) : count;
+        const rows = layout === 'atlas' ? Math.ceil(count / cols) : 1;
+
+        const sheet = document.createElement('canvas');
+        sheet.width = cols * dim;
+        sheet.height = rows * dim;
+        const sCtx = sheet.getContext('2d');
+        sCtx.imageSmoothingEnabled = false;
+
+        state.frames.forEach((frm, i) => {
+          const fc = renderFrameToOffscreen(frm, dim, false, false);
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          sCtx.drawImage(fc, col * dim, row * dim);
+        });
+        return { canvas: sheet, cols, rows, frameDim: dim };
+      }
+
+      function generateCSSBoxShadow() {
+        const trim = document.getElementById('export-trim-bounds').checked;
+        const padding = Number(document.getElementById('export-padding').value);
+        const { size: n, grid } = getProcessedExportGrid(getActiveFrame(), trim, padding);
+        const shadows = [];
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            if (grid[y][x]) shadows.push(`${x + 1}em ${y + 1}em 0 ${grid[y][x]}`);
+          }
+        }
+        return `.pixel-art-sprite {\n  width: 1em;\n  height: 1em;\n  font-size: 16px;\n  background: transparent;\n  box-shadow:\n    ${shadows.length ? shadows.join(',\n    ') : 'none'};\n}`;
+      }
+
+      function generateReactJSX() {
+        const svg = generateSVGString(document.getElementById('export-include-grid').checked, state.svgCellShape)
+          .replace(/^<\?xml[^>]*>\s*/i, '')
+          .replace(/shape-rendering=/g, 'shapeRendering=')
+          .replace(/stroke-width=/g, 'strokeWidth=')
+          .replace(/flood-color=/g, 'floodColor=')
+          .replace(/flood-opacity=/g, 'floodOpacity=');
+        return `import React from 'react';\n\nexport function PixelArtIcon(props) {\n  return (\n    ${svg.replace('<svg ', '<svg {...props} ').split('\n').join('\n    ')}\n  );\n}`;
+      }
+
+      function generateHTMLGrid() {
+        const trim = document.getElementById('export-trim-bounds').checked;
+        const padding = Number(document.getElementById('export-padding').value);
+        const { size: n, grid } = getProcessedExportGrid(getActiveFrame(), trim, padding);
+        const cells = [];
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            cells.push(`  <div style="background:${grid[y][x] || 'transparent'}"></div>`);
+          }
+        }
+        return `<div style="display:grid;grid-template-columns:repeat(${n},1fr);width:256px;height:256px;aspect-ratio:1/1">\n${cells.join('\n')}\n</div>`;
+      }
+
+      function openExportModal() {
+        document.getElementById('export-modal').classList.remove('hidden');
+        document.getElementById('export-modal').classList.add('flex');
+        updateExportPreview();
+      }
+
+      function updateExportPreview() {
+        const fmt = state.exportFormat;
+        const includeGrid = document.getElementById('export-include-grid').checked;
+        const res = document.getElementById('export-resolution').value;
+
+        document.getElementById('export-summary-subtitle').textContent = `${state.gridSize}×${state.gridSize} (1:1 Ratio) • ${state.frames.length} Frame(s)`;
+
+        document.querySelectorAll('.fmt-btn').forEach(b => {
+          const active = b.dataset.fmt === fmt;
+          b.className = active
+            ? 'fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-indigo-600 text-white'
+            : 'fmt-btn py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-ultra-surface text-slate-300 border border-ultra-border';
+        });
+
+        document.getElementById('svg-style-section').classList.toggle('hidden', !['svg', 'jsx'].includes(fmt));
+        document.getElementById('raster-size-section').classList.toggle('hidden', !['png', 'webp', 'jpeg', 'gif', 'spritesheet', 'datauri'].includes(fmt));
+        document.getElementById('spritesheet-options').classList.toggle('hidden', fmt !== 'spritesheet');
+
+        const codeSection = document.getElementById('code-export-section');
+        const codeTitle = document.getElementById('code-export-title');
+        const codeBox = document.getElementById('code-export-preview');
+        const previewImg = document.getElementById('export-preview-img');
+
+        if (fmt === 'svg') {
+          const svg = generateSVGString(includeGrid, state.svgCellShape);
+          previewImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'Vector SVG Output';
+          codeBox.value = svg;
+        } else if (fmt === 'jsx') {
+          const svg = generateSVGString(includeGrid, state.svgCellShape);
+          previewImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'React JSX Component';
+          codeBox.value = generateReactJSX();
+        } else if (fmt === 'css') {
+          previewImg.src = renderFrameToOffscreen(getActiveFrame(), 256, false, false).toDataURL('image/png');
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'CSS Box-Shadow Art';
+          codeBox.value = generateCSSBoxShadow();
+        } else if (fmt === 'htmlgrid') {
+          previewImg.src = renderFrameToOffscreen(getActiveFrame(), 256, false, false).toDataURL('image/png');
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'HTML/CSS Grid Markup';
+          codeBox.value = generateHTMLGrid();
+        } else if (fmt === 'datauri') {
+          const dataUrl = renderFrameToOffscreen(getActiveFrame(), res, includeGrid, false).toDataURL('image/png');
+          previewImg.src = dataUrl;
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'Base64 PNG Data URI';
+          codeBox.value = dataUrl;
+        } else if (fmt === 'json') {
+          previewImg.src = renderFrameToOffscreen(getActiveFrame(), 256, includeGrid, false).toDataURL('image/png');
+          codeSection.classList.remove('hidden');
+          codeTitle.textContent = 'Project JSON State';
+          codeBox.value = JSON.stringify({ version: '3.0', aspectRatio: '1:1', gridSize: state.gridSize, frames: state.frames }, null, 2);
+        } else if (fmt === 'spritesheet') {
+          const layout = document.getElementById('spritesheet-layout').value;
+          const { canvas: sheet } = generateSpriteSheetCanvas(res, layout);
+          previewImg.src = sheet.toDataURL('image/png');
+          codeSection.classList.add('hidden');
+        } else {
+          const off = renderFrameToOffscreen(getActiveFrame(), fmt === 'ico' ? 32 : res, includeGrid, fmt === 'jpeg');
+          previewImg.src = off.toDataURL(fmt === 'jpeg' ? 'image/jpeg' : 'image/png');
+          codeSection.classList.add('hidden');
+        }
+
+        document.getElementById('download-btn-label').textContent = `Download .${fmt.toUpperCase()}`;
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${filename}`);
+      }
+
+      async function handleDownloadExport() {
+        const fmt = state.exportFormat;
+        const includeGrid = document.getElementById('export-include-grid').checked;
+        const res = document.getElementById('export-resolution').value;
+        const baseName = `pixelgrid-${state.gridSize}x${state.gridSize}`;
+
+        if (fmt === 'svg') {
+          triggerDownload(new Blob([generateSVGString(includeGrid, state.svgCellShape)], { type: 'image/svg+xml' }), `${baseName}.svg`);
+        } else if (fmt === 'jsx') {
+          triggerDownload(new Blob([generateReactJSX()], { type: 'text/javascript' }), `PixelArtIcon.jsx`);
+        } else if (fmt === 'css') {
+          triggerDownload(new Blob([generateCSSBoxShadow()], { type: 'text/css' }), `${baseName}.css`);
+        } else if (fmt === 'htmlgrid') {
+          triggerDownload(new Blob([generateHTMLGrid()], { type: 'text/html' }), `${baseName}.html`);
+        } else if (fmt === 'datauri') {
+          const uri = renderFrameToOffscreen(getActiveFrame(), res, includeGrid, false).toDataURL('image/png');
+          triggerDownload(new Blob([uri], { type: 'text/plain' }), `${baseName}-datauri.txt`);
+        } else if (fmt === 'json') {
+          const payload = JSON.stringify({ version: '3.0', aspectRatio: '1:1', gridSize: state.gridSize, frames: state.frames }, null, 2);
+          triggerDownload(new Blob([payload], { type: 'application/json' }), `${baseName}-project.json`);
+        } else if (fmt === 'ico') {
+          const icoBlob = await generateICOBlob();
+          triggerDownload(icoBlob, `favicon-32x32.ico`);
+        } else if (fmt === 'gif') {
+          const gifBlob = generateGIFBlob(res);
+          triggerDownload(gifBlob, `${baseName}-anim.gif`);
+        } else if (fmt === 'spritesheet') {
+          const layout = document.getElementById('spritesheet-layout').value;
+          const { canvas: sheet } = generateSpriteSheetCanvas(res, layout);
+          sheet.toBlob(blob => triggerDownload(blob, `${baseName}-spritesheet.png`), 'image/png');
+        } else {
+          const mime = fmt === 'webp' ? 'image/webp' : fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+          const off = renderFrameToOffscreen(getActiveFrame(), res, includeGrid, fmt === 'jpeg');
+          off.toBlob(blob => triggerDownload(blob, `${baseName}.${fmt}`), mime, 0.96);
+        }
+      }
+
+      // --- Image Import & Pixelization ---
+      let loadedImportImg = null;
+      function handleImageFileSelected(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            loadedImportImg = img;
+            document.getElementById('image-import-preview').src = ev.target.result;
+            document.getElementById('image-import-options').classList.remove('hidden');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function pixelizeImportedImage() {
+        if (!loadedImportImg) return;
+        const layer = getActiveLayer();
+        if (layer.locked) return showToast('Unlock active layer first');
+        pushHistory();
+
+        const n = state.gridSize;
+        const off = document.createElement('canvas');
+        off.width = n;
+        off.height = n;
+        const oCtx = off.getContext('2d');
+        oCtx.imageSmoothingEnabled = false;
+
+        const side = Math.min(loadedImportImg.width, loadedImportImg.height);
+        const sx = (loadedImportImg.width - side) / 2;
+        const sy = (loadedImportImg.height - side) / 2;
+        oCtx.drawImage(loadedImportImg, sx, sy, side, side, 0, 0, n, n);
+
+        const data = oCtx.getImageData(0, 0, n, n).data;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const idx = (y * n + x) * 4;
+            const a = data[idx + 3];
+            if (a < 25) {
+              layer.grid[y][x] = null;
+            } else {
+              const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+              layer.grid[y][x] = a >= 250 ? rgbToHex(r, g, b) : `rgba(${r}, ${g}, ${b}, ${Number((a / 255).toFixed(2))})`;
+            }
+          }
+        }
+        document.getElementById('image-import-modal').classList.add('hidden');
+        renderAll();
+        showToast(`Converted image to ${n}×${n} grid`);
+      }
+
+      // --- Toast Notification ---
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        el.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('translate-y-20', 'opacity-0');
+        }, 2300);
+      }
+
+      // --- Event Bindings ---
+      function bindEvents() {
+        // Canvas Pointer Events
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Wheel Zoom
+        viewportContainer.addEventListener('wheel', e => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.25 : -0.25;
+          setZoom(state.zoom + delta);
+        }, { passive: false });
+
+        // Minimap Drag-to-Pan
+        const minimapBox = document.getElementById('minimap-box');
+        let miniDragging = false;
+        const updatePanFromMinimap = e => {
+          const rect = minimapBox.getBoundingClientRect();
+          const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+          const displaySize = parseFloat(canvas.style.width) || 400;
+          state.panX = (0.5 - nx) * displaySize * state.zoom;
+          state.panY = (0.5 - ny) * displaySize * state.zoom;
+          applyViewportTransform();
+        };
+        minimapBox.addEventListener('pointerdown', e => { miniDragging = true; updatePanFromMinimap(e); });
+        window.addEventListener('pointermove', e => { if (miniDragging) updatePanFromMinimap(e); });
+        window.addEventListener('pointerup', () => { miniDragging = false; });
+        document.getElementById('btn-reset-pan-mini').addEventListener('click', resetViewport);
+
+        // Header Buttons
+        document.getElementById('btn-undo').addEventListener('click', undo);
+        document.getElementById('btn-redo').addEventListener('click', redo);
+        document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(state.zoom + 0.25));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(state.zoom - 0.25));
+        document.getElementById('btn-zoom-fit').addEventListener('click', resetViewport);
+
+        document.getElementById('btn-tile-preview').addEventListener('click', () => {
+          state.tilePreview = !state.tilePreview;
+          document.getElementById('btn-tile-preview').classList.toggle('border-cyan-400', state.tilePreview);
+          document.getElementById('btn-tile-preview').classList.toggle('text-cyan-300', state.tilePreview);
+          renderMainCanvas();
+          showToast(state.tilePreview ? '3×3 Seamless Tile Preview ON' : '3×3 Seamless Tile Preview OFF');
+        });
+
+        document.getElementById('btn-toggle-left-drawer').addEventListener('click', () => {
+          document.getElementById('left-drawer').classList.toggle('hidden');
+          resizeCanvasToFit();
+        });
+        document.getElementById('btn-toggle-right-drawer').addEventListener('click', () => {
+          document.getElementById('right-drawer').classList.toggle('hidden');
+          resizeCanvasToFit();
+        });
+
+        // Effects Popover
+        document.getElementById('btn-effects-menu').addEventListener('click', () => {
+          document.getElementById('effects-popover').classList.toggle('hidden');
+        });
+        document.getElementById('btn-close-effects').addEventListener('click', () => {
+          document.getElementById('effects-popover').classList.add('hidden');
+        });
+        document.getElementById('fx-auto-outline').addEventListener('click', () => applyLayerEffect('outline'));
+        document.getElementById('fx-drop-shadow').addEventListener('click', () => applyLayerEffect('shadow'));
+        document.getElementById('fx-grayscale').addEventListener('click', () => applyLayerEffect('grayscale'));
+        document.getElementById('fx-invert').addEventListener('click', () => applyLayerEffect('invert'));
+        document.getElementById('fx-hue').addEventListener('input', e => { document.getElementById('fx-hue-val').textContent = `${e.target.value}°`; });
+        document.getElementById('fx-sat').addEventListener('input', e => { document.getElementById('fx-sat-val').textContent = `${e.target.value}%`; });
+        document.getElementById('fx-light').addEventListener('input', e => { document.getElementById('fx-light-val').textContent = `${e.target.value}%`; });
+        document.getElementById('btn-apply-hsb').addEventListener('click', applyHSBShift);
+
+        // Clear / New Project
+        document.getElementById('btn-clear-layer').addEventListener('click', () => {
+          const layer = getActiveLayer();
+          if (layer.locked) return showToast('Unlock active layer first');
+          pushHistory();
+          layer.grid = createEmptyGrid(state.gridSize);
+          renderAll();
+          showToast('Cleared active layer');
+        });
+
+        document.getElementById('btn-new-canvas').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.remove('hidden');
+          document.getElementById('confirm-modal').classList.add('flex');
+        });
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          pushHistory();
+          state.frames = [createFrame(state.gridSize)];
+          state.activeFrameIndex = 0;
+          state.activeLayerIndex = 0;
+          clearSelection();
+          document.getElementById('confirm-modal').classList.add('hidden');
+          renderLayersUI();
+          renderAll();
+          showToast('Started fresh 1:1 project');
+        });
+
+        // Tool Buttons & Ribbon Controls
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+        });
+
+        document.querySelectorAll('.bsize-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.brushSize = Number(btn.dataset.bsize);
+            document.querySelectorAll('.bsize-btn').forEach(b => {
+              const active = Number(b.dataset.bsize) === state.brushSize;
+              b.className = active
+                ? 'bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-600/25 border border-indigo-500 text-indigo-300'
+                : 'bsize-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-ultra-surface border border-ultra-border text-slate-400 hover:text-white';
+            });
+            renderMainCanvas();
+          });
+        });
+
+        document.getElementById('toggle-pixel-perfect').addEventListener('change', e => {
+          state.pixelPerfect = e.target.checked;
+        });
+
+        document.getElementById('shade-strength').addEventListener('input', e => {
+          state.shadeStrength = Number(e.target.value) / 100;
+          document.getElementById('shade-strength-val').textContent = `${e.target.value}%`;
+        });
+        document.getElementById('shade-hue-shift').addEventListener('change', e => {
+          state.shadeHueShift = e.target.checked;
+        });
+
+        document.getElementById('btn-shape-fill').addEventListener('click', e => {
+          state.shapeFilled = !state.shapeFilled;
+          e.target.textContent = state.shapeFilled ? 'Mode: Filled' : 'Mode: Outline';
+        });
+
+        document.getElementById('btn-wand-mode').addEventListener('click', e => {
+          state.wandContiguous = !state.wandContiguous;
+          e.target.textContent = state.wandContiguous ? 'Contiguous' : 'Global Color';
+        });
+
+        // Selection Actions
+        document.getElementById('btn-sel-copy').addEventListener('click', () => copySelection(false));
+        document.getElementById('btn-sel-cut').addEventListener('click', () => copySelection(true));
+        document.getElementById('btn-sel-paste').addEventListener('click', pasteClipboard);
+        document.getElementById('btn-sel-delete').addEventListener('click', deleteSelectionContents);
+        document.getElementById('btn-sel-deselect').addEventListener('click', () => { clearSelection(); renderMainCanvas(); });
+
+        // Layer Transforms
+        document.getElementById('btn-flip-h').addEventListener('click', () => transformActiveLayer('flipH'));
+        document.getElementById('btn-flip-v').addEventListener('click', () => transformActiveLayer('flipV'));
+        document.getElementById('btn-rot-cw').addEventListener('click', () => transformActiveLayer('rotCW'));
+        document.getElementById('btn-rot-ccw').addEventListener('click', () => transformActiveLayer('rotCCW'));
+        document.querySelectorAll('.shift-btn').forEach(btn => {
+          btn.addEventListener('click', () => transformActiveLayer('shift', btn.dataset.shift));
+        });
+
+        // HSV Square & Hue Strip Interaction
+        const hsvSquareBox = document.getElementById('hsv-square-box');
+        let draggingSV = false;
+        const updateSV = e => {
+          const rect = hsvSquareBox.getBoundingClientRect();
+          const s = (e.clientX - rect.left) / rect.width;
+          const v = 1 - (e.clientY - rect.top) / rect.height;
+          syncColorFromHSV(state.hsv.h, s, v);
+        };
+        hsvSquareBox.addEventListener('pointerdown', e => { draggingSV = true; updateSV(e); });
+
+        const hsvHueBox = document.getElementById('hsv-hue-box');
+        let draggingHue = false;
+        const updateHue = e => {
+          const rect = hsvHueBox.getBoundingClientRect();
+          const h = ((e.clientY - rect.top) / rect.height) * 360;
+          syncColorFromHSV(h, state.hsv.s, state.hsv.v);
+        };
+        hsvHueBox.addEventListener('pointerdown', e => { draggingHue = true; updateHue(e); });
+
+        window.addEventListener('pointermove', e => {
+          if (draggingSV) updateSV(e);
+          if (draggingHue) updateHue(e);
+        });
+        window.addEventListener('pointerup', () => {
+          draggingSV = false;
+          draggingHue = false;
+        });
+
+        document.getElementById('color-picker').addEventListener('input', e => setColorFromHex(e.target.value, state.alpha));
+        document.getElementById('hex-input').addEventListener('change', e => {
+          let val = e.target.value.trim();
+          if (!val.startsWith('#')) val = '#' + val;
+          setColorFromHex(val, state.alpha);
+        });
+        document.getElementById('alpha-slider').addEventListener('input', e => {
+          state.alpha = Number(e.target.value) / 100;
+          document.getElementById('alpha-value').textContent = `${e.target.value}%`;
+        });
+
+        document.getElementById('btn-swap-colors').addEventListener('click', () => {
+          const tmp = state.colorHex;
+          setColorFromHex(state.secondaryHex, state.alpha);
+          state.secondaryHex = tmp;
+          document.getElementById('secondary-color-fill').style.backgroundColor = state.secondaryHex;
+        });
+        document.getElementById('secondary-color-swatch').addEventListener('click', () => {
+          document.getElementById('btn-swap-colors').click();
+        });
+        document.getElementById('btn-reset-bw').addEventListener('click', () => {
+          state.secondaryHex = '#ffffff';
+          document.getElementById('secondary-color-fill').style.backgroundColor = '#ffffff';
+          setColorFromHex('#000000', 1);
+        });
+        document.getElementById('harmony-type').addEventListener('change', e => {
+          state.harmonyType = e.target.value;
+          renderShadingRampAndHarmonies();
+        });
+
+        // Palettes
+        document.getElementById('palette-selector').addEventListener('change', e => {
+          renderPalette(PALETTES[e.target.value] || PALETTES.vibrant);
+        });
+        document.getElementById('btn-extract-palette').addEventListener('click', extractPaletteFromCanvas);
+
+        // Layers Management
+        document.getElementById('btn-add-layer').addEventListener('click', () => {
+          pushHistory();
+          const f = getActiveFrame();
+          f.layers.push(createLayer(state.gridSize, `Layer ${f.layers.length + 1}`));
+          state.activeLayerIndex = f.layers.length - 1;
+          renderLayersUI();
+          renderAll();
+        });
+        document.getElementById('btn-dup-layer').addEventListener('click', () => {
+          pushHistory();
+          const f = getActiveFrame();
+          const src = getActiveLayer();
+          const copy = {
+            ...createLayer(state.gridSize, `${src.name} Copy`),
+            opacity: src.opacity,
+            blendMode: src.blendMode,
+            grid: src.grid.map(r => [...r])
+          };
+          f.layers.splice(state.activeLayerIndex + 1, 0, copy);
+          state.activeLayerIndex++;
+          renderLayersUI();
+          renderAll();
+        });
+        document.getElementById('btn-merge-down').addEventListener('click', () => {
+          const f = getActiveFrame();
+          if (state.activeLayerIndex <= 0) return showToast('No layer beneath to merge');
+          pushHistory();
+          const top = f.layers[state.activeLayerIndex];
+          const bot = f.layers[state.activeLayerIndex - 1];
+          const n = state.gridSize;
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (top.visible && top.grid[y][x]) bot.grid[y][x] = top.grid[y][x];
+            }
+          }
+          f.layers.splice(state.activeLayerIndex, 1);
+          state.activeLayerIndex--;
+          renderLayersUI();
+          renderAll();
+          showToast('Merged layer down');
+        });
+        document.getElementById('btn-flatten-layers').addEventListener('click', () => {
+          const f = getActiveFrame();
+          if (f.layers.length <= 1) return;
+          pushHistory();
+          const flat = createLayer(state.gridSize, 'Flattened');
+          flat.grid = flattenFrameToGrid(f);
+          f.layers = [flat];
+          state.activeLayerIndex = 0;
+          renderLayersUI();
+          renderAll();
+          showToast('Flattened all layers');
+        });
+        document.getElementById('btn-del-layer').addEventListener('click', () => {
+          const f = getActiveFrame();
+          if (f.layers.length <= 1) return showToast('At least 1 layer is required');
+          pushHistory();
+          f.layers.splice(state.activeLayerIndex, 1);
+          state.activeLayerIndex = Math.max(0, state.activeLayerIndex - 1);
+          renderLayersUI();
+          renderAll();
+        });
+        document.getElementById('active-layer-blend').addEventListener('change', e => {
+          getActiveLayer().blendMode = e.target.value;
+          renderAll();
+        });
+        document.getElementById('active-layer-opacity').addEventListener('input', e => {
+          getActiveLayer().opacity = Number(e.target.value) / 100;
+          document.getElementById('active-layer-opacity-label').textContent = `${e.target.value}%`;
+          renderAll();
+        });
+
+        // Grid Size Presets & Custom Input
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => setGridSize(Number(btn.dataset.size)));
+        });
+        document.getElementById('custom-grid-size').addEventListener('change', e => setGridSize(Number(e.target.value)));
+
+        // Symmetry & Guides
+        document.querySelectorAll('.sym-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.symmetry = btn.dataset.sym;
+            document.querySelectorAll('.sym-btn').forEach(b => {
+              const active = b.dataset.sym === state.symmetry;
+              b.className = active
+                ? 'sym-btn py-1 rounded-md text-[10px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300'
+                : 'sym-btn py-1 rounded-md text-[10px] font-medium bg-ultra-surface hover:bg-ultra-hover border border-ultra-border text-slate-300';
+            });
+            renderMainCanvas();
+          });
+        });
+
+        document.getElementById('toggle-gridlines').addEventListener('change', e => { state.showGridLines = e.target.checked; renderMainCanvas(); });
+        document.getElementById('toggle-center-guides').addEventListener('change', e => { state.showCenterGuides = e.target.checked; renderMainCanvas(); });
+        document.getElementById('toggle-checkerboard').addEventListener('change', e => {
+          state.showCheckerboard = e.target.checked;
+          canvasWrapper.classList.toggle('checkerboard', state.showCheckerboard);
+          renderMainCanvas();
+        });
+
+        // Canvas Backdrop
+        document.getElementById('bg-transparent-btn').addEventListener('click', () => {
+          state.bgMode = 'transparent';
+          updateBackdropUI();
+          renderAll();
+        });
+        document.getElementById('bg-solid-btn').addEventListener('click', () => {
+          state.bgMode = 'solid';
+          updateBackdropUI();
+          renderAll();
+        });
+        document.getElementById('bg-color-picker').addEventListener('input', e => {
+          state.bgColor = e.target.value;
+          state.bgMode = 'solid';
+          updateBackdropUI();
+          renderAll();
+        });
+
+        // Animation Timeline Controls
+        document.getElementById('btn-play-anim').addEventListener('click', togglePlayback);
+        document.getElementById('btn-loop-anim').addEventListener('click', e => {
+          state.loopAnim = !state.loopAnim;
+          e.target.className = state.loopAnim
+            ? 'px-2 py-1 rounded-md text-[10px] font-mono text-indigo-300 bg-indigo-600/20 ml-0.5 transition'
+            : 'px-2 py-1 rounded-md text-[10px] font-mono text-slate-400 bg-ultra-bg ml-0.5 transition';
+        });
+        document.getElementById('anim-fps').addEventListener('input', e => {
+          state.fps = Number(e.target.value);
+          document.getElementById('anim-fps-label').textContent = state.fps;
+          if (state.isPlaying) { togglePlayback(); togglePlayback(); }
+        });
+        document.getElementById('btn-onion-skin').addEventListener('click', e => {
+          state.onionSkin = !state.onionSkin;
+          e.currentTarget.classList.toggle('border-indigo-500', state.onionSkin);
+          e.currentTarget.classList.toggle('text-white', state.onionSkin);
+          renderMainCanvas();
+        });
+
+        document.getElementById('btn-add-frame').addEventListener('click', () => {
+          pushHistory();
+          state.frames.splice(state.activeFrameIndex + 1, 0, createFrame(state.gridSize));
+          state.activeFrameIndex++;
+          state.activeLayerIndex = 0;
+          renderLayersUI();
+          renderAll();
+        });
+        document.getElementById('btn-dup-frame').addEventListener('click', () => {
+          pushHistory();
+          const cloned = cloneFrames([getActiveFrame()])[0];
+          cloned.id = 'frm_' + Math.random().toString(36).slice(2, 9);
+          state.frames.splice(state.activeFrameIndex + 1, 0, cloned);
+          state.activeFrameIndex++;
+          renderLayersUI();
+          renderAll();
+        });
+        document.getElementById('btn-frame-left').addEventListener('click', () => {
+          if (state.activeFrameIndex <= 0) return;
+          pushHistory();
+          const i = state.activeFrameIndex;
+          [state.frames[i - 1], state.frames[i]] = [state.frames[i], state.frames[i - 1]];
+          state.activeFrameIndex--;
+          renderAll();
+        });
+        document.getElementById('btn-frame-right').addEventListener('click', () => {
+          if (state.activeFrameIndex >= state.frames.length - 1) return;
+          pushHistory();
+          const i = state.activeFrameIndex;
+          [state.frames[i + 1], state.frames[i]] = [state.frames[i], state.frames[i + 1]];
+          state.activeFrameIndex++;
+          renderAll();
+        });
+        document.getElementById('btn-del-frame').addEventListener('click', () => {
+          if (state.frames.length <= 1) return showToast('At least 1 frame is required');
+          pushHistory();
+          state.frames.splice(state.activeFrameIndex, 1);
+          state.activeFrameIndex = Math.max(0, state.activeFrameIndex - 1);
+          state.activeLayerIndex = 0;
+          renderLayersUI();
+          renderAll();
+        });
+
+        // Modals: Shortcuts, Image Import, JSON Load, Export
+        document.getElementById('btn-open-shortcuts').addEventListener('click', () => {
+          document.getElementById('shortcuts-modal').classList.remove('hidden');
+          document.getElementById('shortcuts-modal').classList.add('flex');
+        });
+        document.getElementById('btn-close-shortcuts').addEventListener('click', () => {
+          document.getElementById('shortcuts-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-open-image-import').addEventListener('click', () => {
+          document.getElementById('image-import-modal').classList.remove('hidden');
+          document.getElementById('image-import-modal').classList.add('flex');
+        });
+        document.getElementById('btn-close-image-modal').addEventListener('click', () => {
+          document.getElementById('image-import-modal').classList.add('hidden');
+        });
+        document.getElementById('image-file-input').addEventListener('change', e => handleImageFileSelected(e.target.files[0]));
+        document.getElementById('btn-import-pixelize').addEventListener('click', pixelizeImportedImage);
+        document.getElementById('btn-import-trace').addEventListener('click', () => {
+          if (!loadedImportImg) return;
+          state.tracingImage = loadedImportImg;
+          document.getElementById('tracing-bar').classList.remove('hidden');
+          document.getElementById('tracing-bar').classList.add('flex');
+          document.getElementById('image-import-modal').classList.add('hidden');
+          renderMainCanvas();
+          showToast('Enabled tracing overlay');
+        });
+        document.getElementById('tracing-opacity').addEventListener('input', e => {
+          state.tracingOpacity = Number(e.target.value) / 100;
+          renderMainCanvas();
+        });
+        document.getElementById('btn-remove-tracing').addEventListener('click', () => {
+          state.tracingImage = null;
+          document.getElementById('tracing-bar').classList.add('hidden');
+          renderMainCanvas();
+        });
+
+        document.getElementById('json-import-input').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (Array.isArray(parsed.frames) && parsed.frames.length > 0 && parsed.gridSize) {
+                pushHistory();
+                state.gridSize = Math.max(2, Math.min(128, Number(parsed.gridSize)));
+                state.frames = parsed.frames;
+                state.activeFrameIndex = 0;
+                state.activeLayerIndex = 0;
+                updateGridSizeUI(state.gridSize);
+                renderLayersUI();
+                renderAll();
+                showToast('Loaded JSON project');
+              } else {
+                showToast('Invalid PixelGrid JSON format');
+              }
+            } catch (err) {
+              showToast('Could not parse JSON file');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Export Modal Controls
+        document.getElementById('btn-open-export').addEventListener('click', openExportModal);
+        document.getElementById('btn-close-export').addEventListener('click', () => {
+          document.getElementById('export-modal').classList.add('hidden');
+        });
+
+        document.querySelectorAll('.fmt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.exportFormat = btn.dataset.fmt;
+            updateExportPreview();
+          });
+        });
+
+        document.querySelectorAll('.svg-shape-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.svgCellShape = btn.dataset.shape;
+            document.querySelectorAll('.svg-shape-btn').forEach(b => {
+              const active = b.dataset.shape === state.svgCellShape;
+              b.className = active
+                ? 'svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-indigo-600/20 border border-indigo-500 text-indigo-300'
+                : 'svg-shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-ultra-surface border border-ultra-border text-slate-300';
+            });
+            updateExportPreview();
+          });
+        });
+
+        document.getElementById('export-resolution').addEventListener('change', updateExportPreview);
+        document.getElementById('spritesheet-layout').addEventListener('change', updateExportPreview);
+        document.getElementById('export-include-grid').addEventListener('change', updateExportPreview);
+        document.getElementById('export-trim-bounds').addEventListener('change', updateExportPreview);
+        document.getElementById('export-padding').addEventListener('input', e => {
+          document.getElementById('export-padding-val').textContent = e.target.value;
+          updateExportPreview();
+        });
+
+        // Export Drop Shadow Toggle & Parameters (Default OFF)
+        document.getElementById('export-drop-shadow-toggle').addEventListener('change', e => {
+          const on = e.target.checked;
+          const badge = document.getElementById('export-shadow-badge');
+          badge.textContent = on ? 'ON' : 'OFF';
+          badge.className = on
+            ? 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-indigo-600/25 text-indigo-300 border border-indigo-500/50'
+            : 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-ultra-surface text-slate-400 border border-ultra-border';
+          document.getElementById('export-shadow-controls').classList.toggle('hidden', !on);
+          updateExportPreview();
+        });
+        document.getElementById('export-shadow-x').addEventListener('input', updateExportPreview);
+        document.getElementById('export-shadow-y').addEventListener('input', updateExportPreview);
+        document.getElementById('export-shadow-blur').addEventListener('input', e => {
+          document.getElementById('export-shadow-blur-val').textContent = `${e.target.value}px`;
+          updateExportPreview();
+        });
+        document.getElementById('export-shadow-opacity').addEventListener('input', e => {
+          document.getElementById('export-shadow-opacity-val').textContent = `${e.target.value}%`;
+          updateExportPreview();
+        });
+        document.getElementById('export-shadow-color').addEventListener('input', e => {
+          document.getElementById('export-shadow-color-hex').textContent = e.target.value.toUpperCase();
+          updateExportPreview();
+        });
+
+        document.getElementById('btn-download-sprite-meta').addEventListener('click', () => {
+          const res = document.getElementById('export-resolution').value;
+          const layout = document.getElementById('spritesheet-layout').value;
+          const { cols, rows, frameDim } = generateSpriteSheetCanvas(res, layout);
+          const meta = {
+            gridSize: state.gridSize,
+            frameWidth: frameDim,
+            frameHeight: frameDim,
+            columns: cols,
+            rows: rows,
+            fps: state.fps,
+            frames: state.frames.map((_, i) => ({
+              index: i,
+              x: (i % cols) * frameDim,
+              y: Math.floor(i / cols) * frameDim,
+              w: frameDim,
+              h: frameDim
+            }))
+          };
+          triggerDownload(new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' }), `pixelgrid-spritesheet-meta.json`);
+        });
+
+        document.getElementById('btn-copy-code').addEventListener('click', () => {
+          const codeBox = document.getElementById('code-export-preview');
+          codeBox.select();
+          document.execCommand('copy');
+          showToast('Copied code to clipboard');
+        });
+
+        document.getElementById('btn-download-file').addEventListener('click', handleDownloadExport);
+
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', e => {
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            state.isSpaceDown = true;
+            canvas.style.cursor = 'grab';
+            return;
+          }
+
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            e.shiftKey ? redo() : undo();
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            redo();
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+            e.preventDefault();
+            copySelection(false);
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+            e.preventDefault();
+            copySelection(true);
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+            e.preventDefault();
+            pasteClipboard();
+            return;
+          }
+
+          const k = e.key.toLowerCase();
+          if (k === 'b') selectTool('brush');
+          else if (k === 's') selectTool('shade');
+          else if (k === 'd') selectTool('dither');
+          else if (k === 'e') selectTool('eraser');
+          else if (k === 'g') selectTool('fill');
+          else if (k === 'h') selectTool('replace');
+          else if (k === 'i') selectTool('eyedropper');
+          else if (k === 'l') selectTool('line');
+          else if (k === 'r') selectTool('rect');
+          else if (k === 'c') selectTool('circle');
+          else if (k === 'm') selectTool('select');
+          else if (k === 'w') selectTool('wand');
+          else if (k === 'v') selectTool('move');
+          else if (k === 'x') document.getElementById('btn-swap-colors').click();
+          else if (k === 't') document.getElementById('btn-tile-preview').click();
+          else if (k === '[') document.getElementById('btn-toggle-left-drawer').click();
+          else if (k === ']') document.getElementById('btn-toggle-right-drawer').click();
+          else if (e.key === '?') document.getElementById('btn-open-shortcuts').click();
+          else if (e.key === 'Escape') {
+            commitFloatingPaste();
+            clearSelection();
+            renderAll();
+          } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            deleteSelectionContents();
+          } else if (e.key === 'Enter') {
+            if (state.floatingPaste) {
+              commitFloatingPaste();
+              renderAll();
+            } else {
+              togglePlayback();
+            }
+          }
+        });
+
+        window.addEventListener('keyup', e => {
+          if (e.code === 'Space') {
+            state.isSpaceDown = false;
+            canvas.style.cursor = 'crosshair';
+          }
+        });
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>

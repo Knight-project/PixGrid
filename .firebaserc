@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "mockupandmedia"
+  },
+  "targets": {
+    "mockupandmedia": {
+      "hosting": {
+        "pixgrid": [
+          "pixgrid"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
