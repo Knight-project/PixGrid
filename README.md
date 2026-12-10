@@ -69,7 +69,7 @@ Because **PixGrid Studio** is engineered as a self-contained single-file web app
 1. Clone or download this repository:
 
 ```bash
-git clone https://github.com/your-username/pixgrid-studio.git
+git clone https://github.com/Knight-project/PixGrid.git
 ```
 
 2. Open `index.html` directly in any modern web browser (Chrome, Firefox, Edge, Safari).
